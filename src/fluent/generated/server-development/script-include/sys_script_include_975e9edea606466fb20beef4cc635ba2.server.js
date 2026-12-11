@@ -181,22 +181,32 @@ MyGraphService.prototype = {
             return { layers: windowLayers, nodes: [], edges: [], stubs: [] };
         }
 
-        /* --- entries of those nodes, only to roll links up to the parent --- */
-        var entryOwner = {};
-        var endpointIds = nodeIds.slice(0);
-        this._eachInChunks(this.TABLE_ENTRY, 'node', nodeIds, function (gr) {
-            var sysId = gr.getUniqueValue();
-            entryOwner[sysId] = self._str(gr.getValue('node'));
-            endpointIds.push(sysId);
+        /* --- links touching the window: one query, independent of the entry count --- */
+        var windowLinks = [];
+        var entryEndpoints = {};
+        this._forEachLinkInLayers(windowLayerIds, function (link) {
+            windowLinks.push(link);
+            if (!isNode[link.a]) entryEndpoints[link.a] = true;
+            if (!isNode[link.b]) entryEndpoints[link.b] = true;
         });
 
-        /* --- links touching the window --- */
+        /* --- owners of the entry endpoints only, to roll links up to their node --- */
+        var entryOwner = {};
+        this._eachInChunks(this.TABLE_ENTRY, 'sys_id', this._keys(entryEndpoints), function (gr) {
+            var sysId = gr.getUniqueValue();
+            var owner = self._str(gr.getValue('node'));
+            if (isNode[owner]) {
+                entryOwner[sysId] = owner;
+            }
+        });
+
         var edges = [];
         var edgeByPair = {};
         var pendingStubs = [];
         var outsideIds = {};
 
-        this._forEachLinkTouching(endpointIds, function (link) {
+        /* roll a link up to an edge between two window nodes, or to a stub */
+        var classify = function (link) {
             var ownerA = isNode[link.a] ? link.a : entryOwner[link.a] || '';
             var ownerB = isNode[link.b] ? link.b : entryOwner[link.b] || '';
 
@@ -223,7 +233,10 @@ MyGraphService.prototype = {
                 pendingStubs.push({ node: insideNode, link_id: link.sys_id, target_element: outsideId });
                 outsideIds[outsideId] = true;
             }
-        });
+        };
+        for (var w = 0; w < windowLinks.length; w++) {
+            classify(windowLinks[w]);
+        }
 
         var targets = this._resolveTargets(this._keys(outsideIds), layerNames);
         var stubs = [];
@@ -294,7 +307,6 @@ MyGraphService.prototype = {
         }
 
         /* --- entries of those nodes --- */
-        var endpointIds = nodeIds.slice(0);
         this._eachInChunks(this.TABLE_ENTRY, 'node', nodeIds, function (gr) {
             var entryId = gr.getUniqueValue();
             var parentId = self._str(gr.getValue('node'));
@@ -308,18 +320,17 @@ MyGraphService.prototype = {
                 order: self._int(gr.getValue('order')),
             });
             elementClass[entryId] = self.TABLE_ENTRY;
-            endpointIds.push(entryId);
         });
         for (var n = 0; n < nodes.length; n++) {
             nodes[n].entries.sort(this._byOrderThenName);
         }
 
-        /* --- links touching this layer --- */
+        /* --- links touching this layer: one query instead of IN chunks over all entries --- */
         var links = [];
         var pendingStubs = [];
         var outsideIds = {};
 
-        this._forEachLinkTouching(endpointIds, function (link) {
+        this._forEachLinkInLayers([layerId], function (link) {
             var aInside = !!elementClass[link.a];
             var bInside = !!elementClass[link.b];
 
@@ -815,32 +826,28 @@ MyGraphService.prototype = {
     },
 
     /**
-     * Calls back once for every link that has at least one endpoint in the
-     * given element id list. Uses "a IN (...) OR b IN (...)" per chunk and
-     * de-duplicates links found through both endpoints.
+     * Calls back once for every link with at least one endpoint in the given
+     * layers: a node of the layer, or a node entry whose node is in the layer.
+     * Resolved by the database through the endpoint references, so the cost
+     * depends on the number of links, not on the number of node entries.
      */
-    _forEachLinkTouching: function (elementIds, callback) {
-        var seen = {};
-        var chunks = this._chunk(elementIds, this.CHUNK_SIZE);
-        for (var c = 0; c < chunks.length; c++) {
-            var list = chunks[c].join(',');
-            var gr = new GlideRecord(this.TABLE_LINK);
-            var condition = gr.addQuery('a', 'IN', list);
-            condition.addOrCondition('b', 'IN', list);
-            gr.query();
-            while (gr.next()) {
-                var sysId = gr.getUniqueValue();
-                if (seen[sysId]) {
-                    continue;
-                }
-                seen[sysId] = true;
-                callback({
-                    sys_id: sysId,
-                    name: this._str(gr.getValue('name')),
-                    a: this._str(gr.getValue('a')),
-                    b: this._str(gr.getValue('b')),
-                });
-            }
+    _forEachLinkInLayers: function (layerIds, callback) {
+        if (!layerIds || !layerIds.length) {
+            return;
+        }
+        var list = layerIds.join(',');
+        var asNode = '.ref_' + this.TABLE_NODE + '.layerIN' + list;
+        var asEntry = '.ref_' + this.TABLE_ENTRY + '.node.layerIN' + list;
+        var gr = new GlideRecord(this.TABLE_LINK);
+        gr.addEncodedQuery('a' + asNode + '^ORb' + asNode + '^ORa' + asEntry + '^ORb' + asEntry);
+        gr.query();
+        while (gr.next()) {
+            callback({
+                sys_id: gr.getUniqueValue(),
+                name: this._str(gr.getValue('name')),
+                a: this._str(gr.getValue('a')),
+                b: this._str(gr.getValue('b')),
+            });
         }
     },
 

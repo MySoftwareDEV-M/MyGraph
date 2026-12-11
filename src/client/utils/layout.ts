@@ -22,7 +22,14 @@ export const bodyHeight = (entryCount: number): number =>
 
 export const nodeHeight = (entryCount: number): number => HEAD_H + bodyHeight(entryCount)
 
-export const maxScroll = (entryCount: number): number => Math.max(0, entryCount * ROW_H - bodyHeight(entryCount))
+/** Index range [first, last) of the entry rows inside a node's visible body window. */
+export const visibleRows = (entryCount: number, scroll: number): { first: number; last: number } => {
+    const first = Math.max(0, Math.floor(scroll / ROW_H))
+    const last = Math.min(entryCount, Math.ceil((scroll + bodyHeight(entryCount)) / ROW_H))
+    return { first, last }
+}
+
+export const maxScroll =(entryCount: number): number => Math.max(0, entryCount * ROW_H - bodyHeight(entryCount))
 
 /** Y of an entry row centre, clamped to the visible body window. */
 export const entryCentreY = (nodeY: number, index: number, entryCount: number, scroll: number): number => {

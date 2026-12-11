@@ -1,9 +1,17 @@
 import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import { ElementKind, LayerData, LayerStub, PositionUpdate, Selected } from '../services/types'
 import { useViewport } from '../hooks/useViewport'
-import { ORIGIN, Point, buildLayerIndex } from '../utils/anchors'
+import {
+    ORIGIN,
+    Point,
+    anchorOf,
+    buildBasePositions,
+    buildEntrySlots,
+    buildLayerIndex,
+} from '../utils/anchors'
 import {
     CANVAS_PAD,
+    HEAD_H,
     NODE_W,
     ROW_H,
     STUB_LEN,
@@ -14,6 +22,7 @@ import {
     rectFromPoints,
     rectsOverlap,
     pointInRect,
+    visibleRows,
 } from '../utils/layout'
 import { applyClick, idsOfKind, mergeSelection } from '../utils/selection'
 import LayerLinks from './LayerLinks'
@@ -40,6 +49,8 @@ interface Props {
 }
 
 const STEP = 8
+/** Extra margin around the visible area in which nodes are still rendered. */
+const CULL_MARGIN = 80
 
 /** Editing canvas for exactly one layer: drag, link, select, zoom and pan. */
 export default function LayerView({
@@ -61,8 +72,26 @@ export default function LayerView({
     const pointerRef = useRef<{ x: number; y: number }>({ x: 0, y: 0 })
     const spaceRef = useRef(false)
     const selectionRef = useRef<Selected[]>(selection)
+    const [size, setSize] = useState({ width: 0, height: 0 })
 
     selectionRef.current = selection
+
+    useEffect(() => {
+        const element = svgRef.current
+        if (!element) return undefined
+        const update = () => {
+            const rect = element.getBoundingClientRect()
+            setSize(current =>
+                current.width === rect.width && current.height === rect.height
+                    ? current
+                    : { width: rect.width, height: rect.height },
+            )
+        }
+        update()
+        const observer = new ResizeObserver(update)
+        observer.observe(element)
+        return () => observer.disconnect()
+    }, [])
 
     const setInter = useCallback((next: Interaction) => {
         interactionRef.current = next
@@ -77,9 +106,25 @@ export default function LayerView({
         setScrolls({})
     }, [data.layer.sys_id])
 
+    // Built once per loaded layer: independent of drag and scroll state.
+    const base = useMemo(() => buildBasePositions(data.nodes), [data.nodes])
+    const slots = useMemo(() => buildEntrySlots(data.nodes), [data.nodes])
+    const anchoredEntries = useMemo(() => {
+        const ids: Record<string, boolean> = {}
+        data.links.forEach(link => {
+            if (slots[link.a]) ids[link.a] = true
+            if (slots[link.b]) ids[link.b] = true
+        })
+        data.stubs.forEach(stub => {
+            if (slots[stub.element]) ids[stub.element] = true
+        })
+        return Object.keys(ids)
+    }, [data.links, data.stubs, slots])
+
+    // Rebuilt on every drag step: cost depends on nodes and linked entries only.
     const index = useMemo(
-        () => buildLayerIndex(data.nodes, overrides, scrolls),
-        [data.nodes, overrides, scrolls],
+        () => buildLayerIndex(data.nodes, base, overrides, scrolls, slots, anchoredEntries),
+        [data.nodes, base, overrides, scrolls, slots, anchoredEntries],
     )
 
     const entryCounts = useMemo(() => {
@@ -281,19 +326,20 @@ export default function LayerView({
                         if (rectsOverlap(nodeRect, area)) {
                             hits.push({ sysId: node.sys_id, kind: 'node' })
                         }
-                        node.entries.forEach(entry => {
-                            const anchor = index.anchors[entry.sys_id]
-                            if (!anchor) return
+                        const scroll = scrolls[node.sys_id] || 0
+                        const rows = visibleRows(node.entries.length, scroll)
+                        for (let row = rows.first; row < rows.last; row++) {
+                            const entry = node.entries[row]
                             const rowRect = {
                                 x: position.x,
-                                y: anchor.y - ROW_H / 2,
+                                y: position.y + HEAD_H + row * ROW_H - scroll,
                                 width: NODE_W,
                                 height: ROW_H,
                             }
                             if (rectsOverlap(rowRect, area)) {
                                 hits.push({ sysId: entry.sys_id, kind: 'node_entry' })
                             }
-                        })
+                        }
                     })
                     data.links.forEach(link => {
                         const a = index.anchors[link.a]
@@ -339,9 +385,43 @@ export default function LayerView({
         onReassignLink,
         onSelectionChange,
         persistDragged,
+        scrolls,
         setInter,
         toContent,
     ])
+
+    // Stable callbacks for the memoised node shapes: they always call the latest
+    // handler, so nodes do not re-render just because a handler was recreated.
+    const handlersRef = useRef({
+        elementMouseDown: handleElementMouseDown,
+        connectorMouseDown: handleConnectorMouseDown,
+        select: selectElement,
+        scroll: scrollNode,
+    })
+    handlersRef.current = {
+        elementMouseDown: handleElementMouseDown,
+        connectorMouseDown: handleConnectorMouseDown,
+        select: selectElement,
+        scroll: scrollNode,
+    }
+    const stableElementMouseDown = useCallback(
+        (event: React.MouseEvent, id: string, kind: ElementKind) =>
+            handlersRef.current.elementMouseDown(event, id, kind),
+        [],
+    )
+    const stableConnectorMouseDown = useCallback(
+        (event: React.MouseEvent, id: string) => handlersRef.current.connectorMouseDown(event, id),
+        [],
+    )
+    const stableSelect = useCallback(
+        (id: string, kind: ElementKind, additive: boolean) =>
+            handlersRef.current.select(id, kind, additive),
+        [],
+    )
+    const stableScroll = useCallback(
+        (nodeSysId: string, delta: number) => handlersRef.current.scroll(nodeSysId, delta),
+        [],
+    )
 
     useEffect(() => {
         const element = svgRef.current
@@ -417,7 +497,7 @@ export default function LayerView({
     const preview =
         interaction.kind === 'link-new'
             ? (() => {
-                  const anchor = index.anchors[interaction.from]
+                  const anchor = anchorOf(index, slots, scrolls, interaction.from)
                   if (!anchor) return null
                   return curve(anchor.rightX, anchor.y, interaction.x, interaction.y)
               })()
@@ -425,11 +505,33 @@ export default function LayerView({
               ? (() => {
                     const link = data.links.filter(item => item.sys_id === interaction.linkId)[0]
                     if (!link) return null
-                    const fixed = index.anchors[interaction.end === 'a' ? link.b : link.a]
+                    const fixed = anchorOf(
+                        index,
+                        slots,
+                        scrolls,
+                        interaction.end === 'a' ? link.b : link.a,
+                    )
                     if (!fixed) return null
                     return curve(fixed.rightX, fixed.y, interaction.x, interaction.y)
                 })()
               : null
+
+    // Only nodes overlapping the visible area (plus a margin) are rendered.
+    const view = {
+        x: -canvas.viewport.tx / canvas.viewport.scale - CULL_MARGIN,
+        y: -canvas.viewport.ty / canvas.viewport.scale - CULL_MARGIN,
+        width: size.width / canvas.viewport.scale + CULL_MARGIN * 2,
+        height: size.height / canvas.viewport.scale + CULL_MARGIN * 2,
+    }
+    const isInView = (node: LayerData['nodes'][number]) => {
+        const position = index.positions[node.sys_id]
+        if (!position) return false
+        if (size.width === 0) return true
+        return rectsOverlap(
+            { x: position.x, y: position.y, width: NODE_W, height: index.heights[node.sys_id] },
+            view,
+        )
+    }
 
     const marquee =
         interaction.kind === 'marquee'
@@ -478,17 +580,17 @@ export default function LayerView({
                     onEndpointMouseDown={handleEndpointMouseDown}
                     onJumpToStub={onJumpToStub}
                 />
-                {data.nodes.map(node => (
+                {data.nodes.filter(isInView).map(node => (
                     <LayerNodeShape
                         key={node.sys_id}
                         node={node}
-                        position={index.positions[node.sys_id] || { x: 0, y: 0 }}
+                        position={index.positions[node.sys_id]}
                         scroll={scrolls[node.sys_id] || 0}
                         selection={selection}
-                        onElementMouseDown={handleElementMouseDown}
-                        onConnectorMouseDown={handleConnectorMouseDown}
-                        onSelect={selectElement}
-                        onScroll={scrollNode}
+                        onElementMouseDown={stableElementMouseDown}
+                        onConnectorMouseDown={stableConnectorMouseDown}
+                        onSelect={stableSelect}
+                        onScroll={stableScroll}
                     />
                 ))}
                 {preview ? <path className="mg-link__preview" d={preview} /> : null}

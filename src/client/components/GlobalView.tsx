@@ -1,6 +1,6 @@
-import React, { useEffect, useMemo, useRef, useState } from 'react'
+import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import { useGlobalViewport } from '../hooks/useGlobalViewport'
-import { GlobalData, GlobalStub, Layer, Selected } from '../services/types'
+import { GlobalData, GlobalNode, GlobalStub, Layer, Selected } from '../services/types'
 import {
     BAND_GAP,
     BAND_LABEL_H,
@@ -35,8 +35,6 @@ interface Band {
 interface Placed {
     sys_id: string
     name: string
-    pos_x: number
-    pos_y: number
     x: number
     y: number
     w: number
@@ -54,6 +52,61 @@ interface PanDrag {
 
 const MIN_BAND_H = 80
 const DRAG_THRESHOLD = 3
+const NO_NODES: GlobalNode[] = []
+
+interface BandNodesProps {
+    nodes: GlobalNode[]
+    selection: Selected[]
+    onActivate: (nodeSysId: string, additive: boolean, viaClick: boolean) => void
+}
+
+/**
+ * Collapsed nodes of one layer in content coordinates. Memoised: zooming and
+ * moving a section only changes the transform of the surrounding group.
+ */
+const BandNodes = React.memo(function BandNodes({ nodes, selection, onActivate }: BandNodesProps) {
+    return (
+        <>
+            {nodes.map(node => {
+                const selected = isSelected(selection, node.sys_id)
+                const x = Math.max(0, node.pos_x)
+                const y = Math.max(0, node.pos_y)
+                return (
+                    <g
+                        key={node.sys_id}
+                        className="mg-focusable"
+                        role="button"
+                        tabIndex={0}
+                        aria-pressed={selected}
+                        aria-label={`Node ${node.name}`}
+                        onClick={event =>
+                            onActivate(node.sys_id, event.ctrlKey || event.metaKey, true)
+                        }
+                        onKeyDown={event => {
+                            if (event.key === 'Enter' || event.key === ' ') {
+                                event.preventDefault()
+                                onActivate(node.sys_id, event.ctrlKey || event.metaKey, false)
+                            }
+                        }}
+                    >
+                        <title>{node.name}</title>
+                        <rect
+                            className={selected ? 'mg-node mg-node--selected' : 'mg-node'}
+                            x={x}
+                            y={y}
+                            width={GLOBAL_NODE_W}
+                            height={GLOBAL_NODE_H}
+                            rx={4}
+                        />
+                        <text className="mg-node__title" x={x + 10} y={y + GLOBAL_NODE_H / 2 + 4}>
+                            {node.name}
+                        </text>
+                    </g>
+                )
+            })}
+        </>
+    )
+})
 
 /**
  * Read-only overview across up to three neighbouring layers. The layers share the
@@ -126,17 +179,13 @@ export default function GlobalView({ data, selection, viewport, onSelectNode, on
             const band = byLayer[node.layer]
             if (!band) return
             const pan = panOf(node.layer)
-            const posX = Math.max(0, node.pos_x)
-            const posY = Math.max(0, node.pos_y)
-            const x = pan.tx + posX * scale
-            const y = band.contentTop + pan.ty + posY * scale
+            const x = pan.tx + Math.max(0, node.pos_x) * scale
+            const y = band.contentTop + pan.ty + Math.max(0, node.pos_y) * scale
             const w = GLOBAL_NODE_W * scale
             const h = GLOBAL_NODE_H * scale
             result[node.sys_id] = {
                 sys_id: node.sys_id,
                 name: node.name,
-                pos_x: posX,
-                pos_y: posY,
                 x,
                 y,
                 w,
@@ -213,7 +262,25 @@ export default function GlobalView({ data, selection, viewport, onSelectNode, on
         y: clamp(y, band.contentTop, band.contentTop + band.contentHeight),
     })
 
-    const selectNode = (nodeSysId: string, additive: boolean) => onSelectNode(nodeSysId, additive)
+    const nodesByLayer = useMemo(() => {
+        const result: Record<string, GlobalNode[]> = {}
+        data.nodes.forEach(node => {
+            if (!result[node.layer]) result[node.layer] = []
+            result[node.layer].push(node)
+        })
+        return result
+    }, [data.nodes])
+
+    // Stable for the memoised bands; a click that ended a drag does not select.
+    const onSelectRef = useRef(onSelectNode)
+    onSelectRef.current = onSelectNode
+    const activateNode = useCallback((nodeSysId: string, additive: boolean, viaClick: boolean) => {
+        if (viaClick && suppressClickRef.current) {
+            suppressClickRef.current = false
+            return
+        }
+        onSelectRef.current(nodeSysId, additive)
+    }, [])
 
     const stubX = size.width - 8
 
@@ -305,7 +372,6 @@ export default function GlobalView({ data, selection, viewport, onSelectNode, on
 
             {bands.map(band => {
                 const pan = panOf(band.layer.sys_id)
-                const nodes = data.nodes.filter(node => node.layer === band.layer.sys_id)
                 return (
                     <g
                         key={band.layer.sys_id}
@@ -315,56 +381,11 @@ export default function GlobalView({ data, selection, viewport, onSelectNode, on
                         <g
                             transform={`translate(${pan.tx}, ${band.contentTop + pan.ty}) scale(${scale})`}
                         >
-                            {nodes.map(node => {
-                                const item = placed[node.sys_id]
-                                if (!item) return null
-                                const selected = isSelected(selection, node.sys_id)
-                                return (
-                                    <g
-                                        key={node.sys_id}
-                                        className="mg-focusable"
-                                        role="button"
-                                        tabIndex={item.visible ? 0 : -1}
-                                        aria-pressed={selected}
-                                        aria-label={`Node ${item.name}`}
-                                        onClick={event => {
-                                            if (suppressClickRef.current) {
-                                                suppressClickRef.current = false
-                                                return
-                                            }
-                                            selectNode(node.sys_id, event.ctrlKey || event.metaKey)
-                                        }}
-                                        onKeyDown={event => {
-                                            if (event.key === 'Enter' || event.key === ' ') {
-                                                event.preventDefault()
-                                                selectNode(
-                                                    node.sys_id,
-                                                    event.ctrlKey || event.metaKey,
-                                                )
-                                            }
-                                        }}
-                                    >
-                                        <title>{item.name}</title>
-                                        <rect
-                                            className={
-                                                selected ? 'mg-node mg-node--selected' : 'mg-node'
-                                            }
-                                            x={item.pos_x}
-                                            y={item.pos_y}
-                                            width={GLOBAL_NODE_W}
-                                            height={GLOBAL_NODE_H}
-                                            rx={4}
-                                        />
-                                        <text
-                                            className="mg-node__title"
-                                            x={item.pos_x + 10}
-                                            y={item.pos_y + GLOBAL_NODE_H / 2 + 4}
-                                        >
-                                            {item.name}
-                                        </text>
-                                    </g>
-                                )
-                            })}
+                            <BandNodes
+                                nodes={nodesByLayer[band.layer.sys_id] || NO_NODES}
+                                selection={selection}
+                                onActivate={activateNode}
+                            />
                         </g>
                     </g>
                 )

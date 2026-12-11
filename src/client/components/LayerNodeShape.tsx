@@ -1,7 +1,7 @@
 import React from 'react'
 import { ElementKind, LayerNode, Selected } from '../services/types'
 import { Point } from '../utils/anchors'
-import { HEAD_H, NODE_W, ROW_H, bodyHeight, maxScroll } from '../utils/layout'
+import { HEAD_H, NODE_W, ROW_H, bodyHeight, maxScroll, visibleRows } from '../utils/layout'
 import { isSelected } from '../utils/selection'
 
 interface Props {
@@ -17,8 +17,12 @@ interface Props {
     onScroll: (nodeSysId: string, delta: number) => void
 }
 
-/** One expanded node: head with the node name plus its entries as rows. */
-export default function LayerNodeShape({
+/**
+ * One expanded node: head with the node name plus its entries as rows. Only the
+ * rows inside the node's scroll window are rendered, so the cost per node stays
+ * bounded no matter how many entries it has.
+ */
+function LayerNodeShape({
     node,
     position,
     scroll,
@@ -34,6 +38,7 @@ export default function LayerNodeShape({
     const clipId = `mg-clip-${node.sys_id}`
     const nodeSelected = isSelected(selection, node.sys_id)
     const bodyTop = position.y + HEAD_H
+    const rows = visibleRows(count, scroll)
 
     const keySelect = (event: React.KeyboardEvent, id: string, kind: ElementKind) => {
         if (event.key === 'Enter' || event.key === ' ') {
@@ -121,7 +126,8 @@ export default function LayerNodeShape({
                 >
                     <g clipPath={`url(#${clipId})`}>
                         <g transform={`translate(0, ${-scroll})`}>
-                            {node.entries.map((entry, index) => {
+                            {node.entries.slice(rows.first, rows.last).map((entry, offset) => {
+                                const index = rows.first + offset
                                 const rowY = bodyTop + index * ROW_H
                                 const entrySelected = isSelected(selection, entry.sys_id)
                                 return (
@@ -213,3 +219,5 @@ export default function LayerNodeShape({
         </g>
     )
 }
+
+export default React.memo(LayerNodeShape)
