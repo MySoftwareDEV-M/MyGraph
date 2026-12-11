@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="UTF-8"?><database>
+    <element db_object_id="beb332bf3a754b0b807a6a9f40d05f59" label="Element Tag" name="x_2212197_mygraph_element_tag" type="collection">
+        <element label="Element" mandatory="true" name="element" reference="x_2212197_mygraph_element" reference_cascade_rule="delete" type="reference"/>
+        <element label="Tag" mandatory="true" name="tag" reference="x_2212197_mygraph_tag" reference_cascade_rule="delete" type="reference"/>
+        <index name="index">
+            <element name="element"/>
+        </index>
+        <index name="index2">
+            <element name="tag"/>
+        </index>
+    </element>
+</database>

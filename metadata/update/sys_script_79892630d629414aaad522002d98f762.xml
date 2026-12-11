@@ -1,0 +1,154 @@
+<?xml version="1.0" encoding="UTF-8"?><record_update sys_domain="global" table="sys_script">
+    <sys_script action="INSERT_OR_UPDATE">
+        <abort_action>false</abort_action>
+        <access>package_private</access>
+        <action_delete>false</action_delete>
+        <action_insert>true</action_insert>
+        <action_query>false</action_query>
+        <action_update>true</action_update>
+        <active>true</active>
+        <add_message>false</add_message>
+        <advanced>true</advanced>
+        <change_fields>false</change_fields>
+        <client_callable>false</client_callable>
+        <collection>x_2212197_mygraph_link</collection>
+        <condition/>
+        <description>Validates MyGraph links: prevents self links, restricts endpoints to Nodes and Node Entries, prevents duplicate pairings in both directions and generates the link name.</description>
+        <execute_function>false</execute_function>
+        <filter_condition/>
+        <is_rest>false</is_rest>
+        <message/>
+        <name>MyGraph Link Integrity</name>
+        <order>100</order>
+        <priority>100</priority>
+        <rest_method/>
+        <rest_method_text/>
+        <rest_service/>
+        <rest_service_text/>
+        <rest_variables/>
+        <role_conditions/>
+        <script><![CDATA[/**
+ * Integrity rules for MyGraph links (before insert/update):
+ *  1. both endpoints must be set
+ *  2. no self links (a == b)
+ *  3. endpoints must be Nodes or Node Entries, never Links
+ *  4. no duplicate pairing, checked in both directions (links are undirected)
+ *  5. name is generated as "<name of a> — <name of b>"
+ */
+(function validateLink(current, previous) {
+    var ALLOWED_ENDPOINT_CLASSES = ['x_2212197_mygraph_node', 'x_2212197_mygraph_node_entry'];
+
+    var CLASS_LABELS = {
+        x_2212197_mygraph_node: 'Node',
+        x_2212197_mygraph_node_entry: 'Node Entry',
+        x_2212197_mygraph_link: 'Link',
+        x_2212197_mygraph_element: 'Graph Element'
+    };
+
+    function describeClass(className) {
+        return CLASS_LABELS[className] || className;
+    }
+
+    function abort(message) {
+        gs.addErrorMessage(message);
+        current.setAbortAction(true);
+    }
+
+    /**
+     * The graph element hierarchy has no sys_class_name column, so the concrete
+     * class of an endpoint cannot be read off the base table. It is determined
+     * by probing the child tables by sys_id (indexed, at most three gets).
+     */
+    function loadEndpoint(sysId) {
+        var probes = ['x_2212197_mygraph_node', 'x_2212197_mygraph_node_entry', 'x_2212197_mygraph_link'];
+        for (var i = 0; i < probes.length; i++) {
+            var child = new GlideRecord(probes[i]);
+            if (child.get(sysId)) {
+                return { className: probes[i], name: child.getValue('name') || '' };
+            }
+        }
+        var element = new GlideRecord('x_2212197_mygraph_element');
+        if (!element.get(sysId)) {
+            return null;
+        }
+        return { className: 'x_2212197_mygraph_element', name: element.getValue('name') || '' };
+    }
+
+    function linkExists(a, b, selfId) {
+        var link = new GlideRecord('x_2212197_mygraph_link');
+        link.addQuery('a', a);
+        link.addQuery('b', b);
+        if (selfId) {
+            link.addQuery('sys_id', '!=', selfId);
+        }
+        link.setLimit(1);
+        link.query();
+        return link.hasNext();
+    }
+
+    var a = current.getValue('a') || '';
+    var b = current.getValue('b') || '';
+
+    if (!a || !b) {
+        abort('A link requires both endpoints: Endpoint A and Endpoint B must be set.');
+        return;
+    }
+
+    if (a === b) {
+        abort('A link cannot connect an element to itself. Endpoint A and Endpoint B must be different elements.');
+        return;
+    }
+
+    var infoA = loadEndpoint(a);
+    var infoB = loadEndpoint(b);
+
+    if (!infoA || !infoB) {
+        abort('A link endpoint refers to a graph element that does not exist.');
+        return;
+    }
+
+    if (ALLOWED_ENDPOINT_CLASSES.indexOf(infoA.className) === -1) {
+        abort('Endpoint A must be a Node or a Node Entry, but it is a ' + describeClass(infoA.className) + '.');
+        return;
+    }
+
+    if (ALLOWED_ENDPOINT_CLASSES.indexOf(infoB.className) === -1) {
+        abort('Endpoint B must be a Node or a Node Entry, but it is a ' + describeClass(infoB.className) + '.');
+        return;
+    }
+
+    var selfId = current.getUniqueValue() || '';
+    if (linkExists(a, b, selfId) || linkExists(b, a, selfId)) {
+        abort(
+            'These two elements are already linked. Links are undirected, so only one link per pair is allowed: "' +
+                infoA.name +
+                '" / "' +
+                infoB.name +
+                '".'
+        );
+        return;
+    }
+
+    current.setValue('name', infoA.name + ' — ' + infoB.name);
+})(current, previous);
+]]></script>
+        <sys_class_name>sys_script</sys_class_name>
+        <sys_created_by>admin</sys_created_by>
+        <sys_created_on>2026-12-11 13:26:35</sys_created_on>
+        <sys_domain>global</sys_domain>
+        <sys_domain_path>/</sys_domain_path>
+        <sys_id>79892630d629414aaad522002d98f762</sys_id>
+        <sys_mod_count>0</sys_mod_count>
+        <sys_name>MyGraph Link Integrity</sys_name>
+        <sys_overrides/>
+        <sys_package display_value="MyGraph" source="x_2212197_mygraph">4d0fb1d2c389d7101e5e71edd40131a8</sys_package>
+        <sys_policy/>
+        <sys_scope display_value="MyGraph">4d0fb1d2c389d7101e5e71edd40131a8</sys_scope>
+        <sys_update_name>sys_script_79892630d629414aaad522002d98f762</sys_update_name>
+        <sys_updated_by>admin</sys_updated_by>
+        <sys_updated_on>2026-12-11 13:26:35</sys_updated_on>
+        <template/>
+        <when>before</when>
+    </sys_script>
+    <sys_translated_text action="delete_multiple" query="documentkey=79892630d629414aaad522002d98f762"/>
+</record_update>

@@ -1,0 +1,46 @@
+<?xml version="1.0" encoding="UTF-8"?><record_update table="sys_ws_operation">
+    <sys_ws_operation action="INSERT_OR_UPDATE">
+        <active>true</active>
+        <consumes>application/json</consumes>
+        <consumes_customized>false</consumes_customized>
+        <default_operation_uri/>
+        <enforce_acl>d102385c5f764105b01dba09039adde5</enforce_acl>
+        <http_method>PATCH</http_method>
+        <name>Reassign link endpoints</name>
+        <operation_script><![CDATA[/** PATCH /api/x_2212197_mygraph/graph/links/{sysId} — body { a?, b? } */
+(function process(request, response) {
+    var service = new MyGraphService();
+    try {
+        var body = service.readBody(request);
+        response.setBody(service.updateLink(service.pathParam(request, 'sysId'), body));
+    } catch (e) {
+        service.writeError(response, e);
+    }
+})(request, response);
+]]></operation_script>
+        <operation_uri>/api/x_2212197_mygraph/graph/links/{sysId}</operation_uri>
+        <produces>application/json</produces>
+        <produces_customized>false</produces_customized>
+        <relative_path>/links/{sysId}</relative_path>
+        <request_example>{ "a": "...", "b": "..." }</request_example>
+        <requires_acl_authorization>true</requires_acl_authorization>
+        <requires_authentication>true</requires_authentication>
+        <requires_snc_internal_role>true</requires_snc_internal_role>
+        <short_description>Reassigns one or both endpoints of a link.</short_description>
+        <support_trailing_slash>false</support_trailing_slash>
+        <sys_class_name>sys_ws_operation</sys_class_name>
+        <sys_created_by>admin</sys_created_by>
+        <sys_created_on>2026-12-11 13:26:43</sys_created_on>
+        <sys_id>a23e61294bc84569b83ae8cc101f4d53</sys_id>
+        <sys_mod_count>0</sys_mod_count>
+        <sys_name>Reassign link endpoints</sys_name>
+        <sys_package display_value="MyGraph" source="x_2212197_mygraph">4d0fb1d2c389d7101e5e71edd40131a8</sys_package>
+        <sys_policy/>
+        <sys_scope display_value="MyGraph">4d0fb1d2c389d7101e5e71edd40131a8</sys_scope>
+        <sys_update_name>sys_ws_operation_a23e61294bc84569b83ae8cc101f4d53</sys_update_name>
+        <sys_updated_by>admin</sys_updated_by>
+        <sys_updated_on>2026-12-11 13:26:43</sys_updated_on>
+        <web_service_definition display_value="MyGraph Graph API">b47f371f1e21479bb22dbb3a1f2d1775</web_service_definition>
+        <web_service_version/>
+    </sys_ws_operation>
+</record_update>

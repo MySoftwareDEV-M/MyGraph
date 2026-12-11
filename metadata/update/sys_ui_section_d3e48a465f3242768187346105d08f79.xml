@@ -1,0 +1,127 @@
+<?xml version="1.0" encoding="UTF-8"?><record_update>
+    <sys_ui_section caption="Node" section_id="d3e48a465f3242768187346105d08f79" sys_domain="global" table="x_2212197_mygraph_node" version="3" view="">
+        <sys_ui_element action="INSERT_OR_UPDATE">
+            <element>.begin_split</element>
+            <position>0</position>
+            <sys_created_by>admin</sys_created_by>
+            <sys_created_on>2026-12-11 13:30:24</sys_created_on>
+            <sys_id>dd0fec10cd4c4ecc981bf234138ad2f9</sys_id>
+            <sys_mod_count>0</sys_mod_count>
+            <sys_ui_formatter/>
+            <sys_ui_section caption="Node" display_value="Node" name="x_2212197_mygraph_node" sys_domain="global" view="Default view">d3e48a465f3242768187346105d08f79</sys_ui_section>
+            <sys_updated_by>admin</sys_updated_by>
+            <sys_updated_on>2026-12-11 13:30:24</sys_updated_on>
+            <sys_user/>
+            <type>.begin_split</type>
+        </sys_ui_element>
+        <sys_ui_element action="INSERT_OR_UPDATE">
+            <element>name</element>
+            <position>1</position>
+            <sys_created_by>admin</sys_created_by>
+            <sys_created_on>2026-12-11 13:30:24</sys_created_on>
+            <sys_id>176edf91444b4850a00a8361bc681d38</sys_id>
+            <sys_mod_count>0</sys_mod_count>
+            <sys_ui_formatter/>
+            <sys_ui_section caption="Node" display_value="Node" name="x_2212197_mygraph_node" sys_domain="global" view="Default view">d3e48a465f3242768187346105d08f79</sys_ui_section>
+            <sys_updated_by>admin</sys_updated_by>
+            <sys_updated_on>2026-12-11 13:30:24</sys_updated_on>
+            <sys_user/>
+            <type/>
+        </sys_ui_element>
+        <sys_ui_element action="INSERT_OR_UPDATE">
+            <element>layer</element>
+            <position>2</position>
+            <sys_created_by>admin</sys_created_by>
+            <sys_created_on>2026-12-11 13:30:24</sys_created_on>
+            <sys_id>c2982a043cec44fa816daea61f9bb885</sys_id>
+            <sys_mod_count>0</sys_mod_count>
+            <sys_ui_formatter/>
+            <sys_ui_section caption="Node" display_value="Node" name="x_2212197_mygraph_node" sys_domain="global" view="Default view">d3e48a465f3242768187346105d08f79</sys_ui_section>
+            <sys_updated_by>admin</sys_updated_by>
+            <sys_updated_on>2026-12-11 13:30:24</sys_updated_on>
+            <sys_user/>
+            <type/>
+        </sys_ui_element>
+        <sys_ui_element action="INSERT_OR_UPDATE">
+            <element>.split</element>
+            <position>3</position>
+            <sys_created_by>admin</sys_created_by>
+            <sys_created_on>2026-12-11 13:30:24</sys_created_on>
+            <sys_id>e96da2d54da147e8a642db30e6a9882e</sys_id>
+            <sys_mod_count>0</sys_mod_count>
+            <sys_ui_formatter/>
+            <sys_ui_section caption="Node" display_value="Node" name="x_2212197_mygraph_node" sys_domain="global" view="Default view">d3e48a465f3242768187346105d08f79</sys_ui_section>
+            <sys_updated_by>admin</sys_updated_by>
+            <sys_updated_on>2026-12-11 13:30:24</sys_updated_on>
+            <sys_user/>
+            <type>.split</type>
+        </sys_ui_element>
+        <sys_ui_element action="INSERT_OR_UPDATE">
+            <element>pos_x</element>
+            <position>4</position>
+            <sys_created_by>admin</sys_created_by>
+            <sys_created_on>2026-12-11 13:30:24</sys_created_on>
+            <sys_id>bf74fe65a9014b928db71f42c7208bcc</sys_id>
+            <sys_mod_count>0</sys_mod_count>
+            <sys_ui_formatter/>
+            <sys_ui_section caption="Node" display_value="Node" name="x_2212197_mygraph_node" sys_domain="global" view="Default view">d3e48a465f3242768187346105d08f79</sys_ui_section>
+            <sys_updated_by>admin</sys_updated_by>
+            <sys_updated_on>2026-12-11 13:30:24</sys_updated_on>
+            <sys_user/>
+            <type/>
+        </sys_ui_element>
+        <sys_ui_element action="INSERT_OR_UPDATE">
+            <element>pos_y</element>
+            <position>5</position>
+            <sys_created_by>admin</sys_created_by>
+            <sys_created_on>2026-12-11 13:30:24</sys_created_on>
+            <sys_id>107683e24ae44b3eabe362985a50ee87</sys_id>
+            <sys_mod_count>0</sys_mod_count>
+            <sys_ui_formatter/>
+            <sys_ui_section caption="Node" display_value="Node" name="x_2212197_mygraph_node" sys_domain="global" view="Default view">d3e48a465f3242768187346105d08f79</sys_ui_section>
+            <sys_updated_by>admin</sys_updated_by>
+            <sys_updated_on>2026-12-11 13:30:24</sys_updated_on>
+            <sys_user/>
+            <type/>
+        </sys_ui_element>
+        <sys_ui_element action="INSERT_OR_UPDATE">
+            <element>.end_split</element>
+            <position>6</position>
+            <sys_created_by>admin</sys_created_by>
+            <sys_created_on>2026-12-11 13:30:24</sys_created_on>
+            <sys_id>a20c315f3eaf47fc8f07d709fcb3e3d0</sys_id>
+            <sys_mod_count>0</sys_mod_count>
+            <sys_ui_formatter/>
+            <sys_ui_section caption="Node" display_value="Node" name="x_2212197_mygraph_node" sys_domain="global" view="Default view">d3e48a465f3242768187346105d08f79</sys_ui_section>
+            <sys_updated_by>admin</sys_updated_by>
+            <sys_updated_on>2026-12-11 13:30:24</sys_updated_on>
+            <sys_user/>
+            <type>.end_split</type>
+        </sys_ui_element>
+        <sys_ui_section action="INSERT_OR_UPDATE">
+            <caption>Node</caption>
+            <header>false</header>
+            <name>x_2212197_mygraph_node</name>
+            <roles/>
+            <sys_class_name>sys_ui_section</sys_class_name>
+            <sys_created_by>admin</sys_created_by>
+            <sys_created_on>2026-12-11 13:26:41</sys_created_on>
+            <sys_domain>global</sys_domain>
+            <sys_domain_path>/</sys_domain_path>
+            <sys_id>d3e48a465f3242768187346105d08f79</sys_id>
+            <sys_mod_count>0</sys_mod_count>
+            <sys_name>x_2212197_mygraph_node</sys_name>
+            <sys_overrides/>
+            <sys_package display_value="MyGraph" source="x_2212197_mygraph">4d0fb1d2c389d7101e5e71edd40131a8</sys_package>
+            <sys_policy/>
+            <sys_scope display_value="MyGraph">4d0fb1d2c389d7101e5e71edd40131a8</sys_scope>
+            <sys_update_name>sys_ui_section_d3e48a465f3242768187346105d08f79</sys_update_name>
+            <sys_updated_by>admin</sys_updated_by>
+            <sys_updated_on>2026-12-11 13:26:41</sys_updated_on>
+            <sys_user/>
+            <title>false</title>
+            <view display_value="Default view" name="NULL">Default view</view>
+            <view_name/>
+        </sys_ui_section>
+    </sys_ui_section>
+</record_update>

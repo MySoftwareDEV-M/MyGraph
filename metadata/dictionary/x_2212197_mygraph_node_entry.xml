@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="UTF-8"?><database>
+    <element db_object_id="47a79c5de45143a3b7d06f9bbb9e34f7" extends="x_2212197_mygraph_element" label="Node Entry" name="x_2212197_mygraph_node_entry" type="collection">
+        <element label="Node" mandatory="true" name="node" reference="x_2212197_mygraph_node" reference_cascade_rule="delete" type="reference"/>
+        <element default="100" label="Order" mandatory="true" name="order" type="integer"/>
+        <index name="index">
+            <element name="node"/>
+        </index>
+    </element>
+</database>

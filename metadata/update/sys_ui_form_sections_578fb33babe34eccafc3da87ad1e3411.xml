@@ -1,0 +1,40 @@
+<?xml version="1.0" encoding="UTF-8"?><record_update>
+    <sys_ui_form_sections form_id="578fb33babe34eccafc3da87ad1e3411" sys_domain="global" table="x_2212197_mygraph_node" version="3">
+        <sys_ui_form_section action="INSERT_OR_UPDATE">
+            <position>0</position>
+            <sys_created_by>admin</sys_created_by>
+            <sys_created_on>2026-12-11 13:30:23</sys_created_on>
+            <sys_domain>global</sys_domain>
+            <sys_domain_path>/</sys_domain_path>
+            <sys_id>4e086c8a09f34d2f9c75819be767b3dc</sys_id>
+            <sys_mod_count>0</sys_mod_count>
+            <sys_overrides/>
+            <sys_ui_form display_value="x_2212197_mygraph_node" name="x_2212197_mygraph_node" sys_domain="global" view="Default view">578fb33babe34eccafc3da87ad1e3411</sys_ui_form>
+            <sys_ui_section caption="Node" display_value="Node" name="x_2212197_mygraph_node" sys_domain="global" view="Default view">d3e48a465f3242768187346105d08f79</sys_ui_section>
+            <sys_updated_by>admin</sys_updated_by>
+            <sys_updated_on>2026-12-11 13:30:23</sys_updated_on>
+        </sys_ui_form_section>
+        <sys_ui_form action="INSERT_OR_UPDATE">
+            <name>x_2212197_mygraph_node</name>
+            <roles/>
+            <sys_class_name>sys_ui_form</sys_class_name>
+            <sys_created_by>admin</sys_created_by>
+            <sys_created_on>2026-12-11 13:26:39</sys_created_on>
+            <sys_domain>global</sys_domain>
+            <sys_domain_path>/</sys_domain_path>
+            <sys_id>578fb33babe34eccafc3da87ad1e3411</sys_id>
+            <sys_mod_count>0</sys_mod_count>
+            <sys_name>x_2212197_mygraph_node</sys_name>
+            <sys_overrides/>
+            <sys_package display_value="MyGraph" source="x_2212197_mygraph">4d0fb1d2c389d7101e5e71edd40131a8</sys_package>
+            <sys_policy/>
+            <sys_scope display_value="MyGraph">4d0fb1d2c389d7101e5e71edd40131a8</sys_scope>
+            <sys_update_name>sys_ui_form_sections_578fb33babe34eccafc3da87ad1e3411</sys_update_name>
+            <sys_updated_by>admin</sys_updated_by>
+            <sys_updated_on>2026-12-11 13:26:39</sys_updated_on>
+            <sys_user/>
+            <view display_value="Default view" name="NULL">Default view</view>
+            <view_name/>
+        </sys_ui_form>
+    </sys_ui_form_sections>
+</record_update>

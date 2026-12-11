@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="UTF-8"?><database>
+    <element db_object_id="121163c9e8d241698d976346c87074a5" extends="x_2212197_mygraph_element" label="Link" name="x_2212197_mygraph_link" type="collection">
+        <element label="Endpoint A" mandatory="true" name="a" reference="x_2212197_mygraph_element" reference_cascade_rule="delete" type="reference"/>
+        <element label="Endpoint B" mandatory="true" name="b" reference="x_2212197_mygraph_element" reference_cascade_rule="delete" type="reference"/>
+        <index name="index">
+            <element name="a"/>
+        </index>
+        <index name="index2">
+            <element name="b"/>
+        </index>
+    </element>
+</database>

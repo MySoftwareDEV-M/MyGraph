@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="UTF-8"?><database>
+    <element db_object_id="bc70c6da89844da399671cf3c09cc221" label="Tag" name="x_2212197_mygraph_tag" type="collection">
+        <element display="true" label="Name" mandatory="true" max_length="80" name="name" type="string"/>
+        <element label="Description" max_length="4000" name="description" type="multi_two_lines"/>
+        <element label="Color" max_length="20" name="color" type="string"/>
+    </element>
+</database>

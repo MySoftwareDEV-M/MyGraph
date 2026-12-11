@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="UTF-8"?><database>
+    <element db_object_id="ab318e85e09a470cba71b1ff9a2c7575" label="Layer" name="x_2212197_mygraph_layer" type="collection">
+        <element display="true" label="Name" mandatory="true" max_length="120" name="name" type="string"/>
+        <element label="Description" max_length="4000" name="description" type="multi_two_lines"/>
+        <element default="100" label="Order" mandatory="true" name="order" type="integer"/>
+    </element>
+</database>
