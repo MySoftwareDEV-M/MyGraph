@@ -1,4 +1,11 @@
-import { BooleanColumn, ChoiceColumn, MultiLineTextColumn, StringColumn, Table } from '@servicenow/sdk/core'
+import {
+    BooleanColumn,
+    ChoiceColumn,
+    MultiLineTextColumn,
+    ReferenceColumn,
+    StringColumn,
+    Table,
+} from '@servicenow/sdk/core'
 
 /*
  * Element types. Every styling attribute is a choice list (enum); each value maps
@@ -153,6 +160,13 @@ export const x_2212197_mygraph_node_type = Table({
     actions: ACTIONS,
     allowWebServiceAccess: true,
     schema: {
+        table: ReferenceColumn({
+            label: 'Table',
+            referenceTable: 'sys_db_object',
+            useReferenceQualifier: 'advanced',
+            referenceQual: "javascript:new x_2212197_mygraph.MyGraphTypes().tableQualifier('x_2212197_mygraph_node')",
+            hint: 'Table the type is used for (Node or a table extending it). Empty: all Node tables.',
+        }),
         fill_color: ChoiceColumn({
             label: 'Fill color',
             choices: FILL_COLORS,
@@ -177,6 +191,13 @@ export const x_2212197_mygraph_entry_type = Table({
     actions: ACTIONS,
     allowWebServiceAccess: true,
     schema: {
+        table: ReferenceColumn({
+            label: 'Table',
+            referenceTable: 'sys_db_object',
+            useReferenceQualifier: 'advanced',
+            referenceQual: "javascript:new x_2212197_mygraph.MyGraphTypes().tableQualifier('x_2212197_mygraph_node_entry')",
+            hint: 'Table the type is used for (Node Entry or a table extending it). Empty: all Node Entry tables.',
+        }),
         fill_color: ChoiceColumn({
             label: 'Fill color',
             choices: FILL_COLORS,

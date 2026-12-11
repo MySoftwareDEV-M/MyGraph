@@ -13,6 +13,7 @@ export const x_2212197_mygraph_node = Table({
     allowUiActions: false,
     allowWebServiceAccess: true,
     extends: 'x_2212197_mygraph_element',
+    extensible: true,
     index: [
         {
             name: 'index_type',
@@ -32,7 +33,10 @@ export const x_2212197_mygraph_node = Table({
             label: 'Type',
             mandatory: true,
             referenceTable: 'x_2212197_mygraph_node_type',
-            default: "javascript:new x_2212197_mygraph.MyGraphTypes().defaultTypeId('x_2212197_mygraph_node_type')",
+            default:
+                "javascript:new x_2212197_mygraph.MyGraphTypes().defaultTypeId('x_2212197_mygraph_node_type', typeof current != 'undefined' ? current.getTableName() : '')",
+            useReferenceQualifier: 'advanced',
+            referenceQual: 'javascript:new x_2212197_mygraph.MyGraphTypes().typeQualifier(current)',
             hint: 'Determines how the element is displayed. Maintained under MyGraph > Node Types.',
         }),
         pos_x: FloatColumn({

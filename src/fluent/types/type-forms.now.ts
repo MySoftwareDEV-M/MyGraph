@@ -12,6 +12,7 @@ Form({
                     leftElements: [
                         { field: 'name', type: 'table_field' },
                         { field: 'is_default', type: 'table_field' },
+                        { field: 'table', type: 'table_field' },
                         { field: 'fill_color', type: 'table_field' },
                         { field: 'shape', type: 'table_field' },
                     ],
@@ -47,6 +48,7 @@ Form({
                     leftElements: [
                         { field: 'name', type: 'table_field' },
                         { field: 'is_default', type: 'table_field' },
+                        { field: 'table', type: 'table_field' },
                         { field: 'fill_color', type: 'table_field' },
                         { field: 'shape', type: 'table_field' },
                     ],

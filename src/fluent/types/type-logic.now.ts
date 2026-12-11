@@ -13,28 +13,30 @@ ScriptInclude({
     active: true,
 })
 
-/* --- default type for new elements (also for imports and scripts) --- */
+/* --- default type for new elements and type/table consistency (also for imports and scripts) --- */
 
 BusinessRule({
     $id: Now.ID['mygraph-br-default-type-node'],
-    name: 'MyGraph: default type',
+    name: 'MyGraph: type fits table',
     table: 'x_2212197_mygraph_node',
     when: 'before',
-    action: ['insert'],
+    action: ['insert', 'update'],
     order: 50,
-    description: 'Sets the default Node Type when a node is created without a type.',
-    script: Now.include('./apply-default-type.server.js'),
+    description:
+        'Applies to Node and all tables extending it. On insert sets the default Node Type of the table when the type is empty or not usable for the table; on update rejects a type bound to another table.',
+    script: Now.include('./validate-type.server.js'),
 })
 
 BusinessRule({
     $id: Now.ID['mygraph-br-default-type-entry'],
-    name: 'MyGraph: default type',
+    name: 'MyGraph: type fits table',
     table: 'x_2212197_mygraph_node_entry',
     when: 'before',
-    action: ['insert'],
+    action: ['insert', 'update'],
     order: 50,
-    description: 'Sets the default Node Entry Type when an entry is created without a type.',
-    script: Now.include('./apply-default-type.server.js'),
+    description:
+        'Applies to Node Entry and all tables extending it. On insert sets the default Node Entry Type of the table when the type is empty or not usable for the table; on update rejects a type bound to another table.',
+    script: Now.include('./validate-type.server.js'),
 })
 
 BusinessRule({
@@ -48,7 +50,7 @@ BusinessRule({
     script: Now.include('./apply-default-type.server.js'),
 })
 
-/* --- at most one default per type table --- */
+/* --- at most one default per type table (and per bound table) --- */
 
 BusinessRule({
     $id: Now.ID['mygraph-br-single-default-node-type'],
