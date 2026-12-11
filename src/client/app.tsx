@@ -46,6 +46,8 @@ export default function App() {
     const [typesData, setTypesData] = useState<TypesData | null>(null)
     const [newLinkType, setNewLinkType] = useState('')
     const [confirmRequest, setConfirmRequest] = useState<ConfirmRequest | null>(null)
+    // Incremented by the Reload button: reloads types, tags, layers, both views and the details.
+    const [reloadKey, setReloadKey] = useState(0)
     const canvas = useViewport()
     const globalViewport = useGlobalViewport()
 
@@ -58,6 +60,7 @@ export default function App() {
         layerLoading,
         reloadGlobal,
         reloadBoth,
+        reloadLayers,
     } = useGraphData(route.start, route.span, route.layer, filterQuery(route.filter), notifyError)
 
     const filterCount = activeFilterCount(route.filter)
@@ -83,12 +86,18 @@ export default function App() {
 
     useEffect(() => {
         loadTags()
-    }, [loadTags])
+    }, [loadTags, reloadKey])
 
-    // Types and their styling change rarely: loaded once per page load.
+    // Types and their styling change rarely: loaded per page load and on Reload.
     useEffect(() => {
         api.getTypes().then(setTypesData).catch(notifyError)
-    }, [notifyError])
+    }, [notifyError, reloadKey])
+
+    const reloadAll = useCallback(() => {
+        setReloadKey(current => current + 1)
+        reloadLayers()
+        reloadBoth()
+    }, [reloadLayers, reloadBoth])
 
     const types = useMemo(() => buildTypeIndex(typesData), [typesData])
 
@@ -268,6 +277,16 @@ export default function App() {
                 <Heading label="MyGraph" level={1} variant="header-primary" hasNoMargin />
                 <div className="mg-app__filter-toggle">
                     <Button
+                        label="Reload"
+                        size="sm"
+                        variant="secondary"
+                        icon="arrow-clockwise-outline"
+                        tooltipContent="Reload all data from the instance"
+                        disabled={layersLoading || globalLoading || layerLoading}
+                        onClicked={reloadAll}
+                    />
+
+                    <Button
                         label={filterCount > 0 ? `Filters (${filterCount})` : 'Filters'}
                         size="sm"
                         variant={filterCount > 0 ? 'primary' : 'secondary'}
@@ -430,6 +449,7 @@ export default function App() {
                             onBulkTags={handleBulkTags}
                             onBulkLayer={handleBulkLayer}
                             onCreateTag={handleCreateTag}
+                            reloadKey={reloadKey}
                         />
                     </Panel>
                 </main>

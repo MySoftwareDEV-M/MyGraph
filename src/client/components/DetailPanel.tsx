@@ -19,6 +19,8 @@ interface Props {
     onBulkTags: (elements: string[], tagIds: string[], mode: 'add' | 'remove') => void
     onBulkLayer: (nodes: string[], layer: string) => void
     onCreateTag: (name: string) => void
+    /** Incremented by the Reload button; reloads the shown record. */
+    reloadKey: number
 }
 
 const TYPE_LABEL: Record<ElementKind, string> = {
@@ -35,7 +37,7 @@ const COUNT_LABEL: Record<ElementKind, string> = {
 
 /** Record details for a single selection, bulk actions for a multi selection. */
 export default function DetailPanel(props: Props) {
-    const { selection, onError } = props
+    const { selection, onError, reloadKey } = props
     const [detail, setDetail] = useState<ElementDetail | null>(null)
     const [loading, setLoading] = useState(false)
     const single = selection.length === 1 ? selection[0].sysId : ''
@@ -60,7 +62,7 @@ export default function DetailPanel(props: Props) {
         return () => {
             cancelled = true
         }
-    }, [single, onError])
+    }, [single, reloadKey, onError])
 
     if (selection.length === 0) {
         return (

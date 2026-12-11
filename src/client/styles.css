@@ -95,6 +95,8 @@ main {
 }
 
 .mg-app__filter-toggle {
+    display: flex;
+    gap: var(--mg-space-sm);
     margin-inline-start: auto;
 }
 
