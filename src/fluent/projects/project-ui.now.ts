@@ -51,6 +51,7 @@ Form({
                     layout: 'two-column',
                     leftElements: [
                         { field: 'project', type: 'table_field' },
+                        { field: 'table_ref', type: 'table_field' },
                         { field: 'table', type: 'table_field' },
                         { field: 'field', type: 'table_field' },
                         { field: 'label', type: 'table_field' },
@@ -89,7 +90,7 @@ Record({
 List({
     table: 'x_2212197_mygraph_detail_field',
     view: default_view,
-    columns: ['table', 'field', 'label', 'node_type', 'entry_type', 'link_type', 'order'],
+    columns: ['table_ref', 'field', 'label', 'node_type', 'entry_type', 'link_type', 'order'],
 })
 
 List({

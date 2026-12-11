@@ -94,6 +94,13 @@ export const x_2212197_mygraph_detail_field = Table({
             mandatory: true,
             cascadeRule: 'delete',
         }),
+        table_ref: ReferenceColumn({
+            label: 'Element table',
+            referenceTable: 'sys_db_object',
+            useReferenceQualifier: 'advanced',
+            referenceQual: 'javascript:new x_2212197_mygraph.MyGraphProjects().detailTableQualifier()',
+            hint: 'Node, Node Entry or Link, or a table extending one of them. Applies to this table and all tables extending it.',
+        }),
         table: TableNameColumn({
             label: 'Table',
             mandatory: true,

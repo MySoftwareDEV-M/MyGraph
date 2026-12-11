@@ -361,8 +361,38 @@ MyGraphProjects.prototype = {
         return result.length ? result : null;
     },
 
-    /** Before insert/update on Detail Field: table must be a MyGraph element table, types must fit it. */
+    /** Reference qualifier of Detail Field > Table: Node, Node Entry, Link and every table extending them. */
+    detailTableQualifier: function () {
+        var names = [];
+        var bases = [this.TABLE_NODE, this.TABLE_ENTRY, this.TABLE_LINK];
+        for (var b = 0; b < bases.length; b++) {
+            names.push(bases[b]);
+            try {
+                var extensions = new GlideTableHierarchy(bases[b]).getTableExtensions();
+                for (var i = 0; i < extensions.length; i++) {
+                    names.push(String(extensions[i]));
+                }
+            } catch (e) {
+                /* hierarchy not available: base table only */
+            }
+        }
+        return 'nameIN' + names.join(',');
+    },
+
+    /**
+     * Before insert/update on Detail Field: copies the table name from Table,
+     * the table must be a MyGraph element table, and types must fit it.
+     */
     validateDetailField: function (current) {
+        if (current.getValue('table_ref')) {
+            current.setValue('table', this._str(current.table_ref.name));
+        } else if (current.getValue('table')) {
+            /* created by script / import with the table name only */
+            var tableRecord = new GlideRecord('sys_db_object');
+            if (tableRecord.get('name', current.getValue('table'))) {
+                current.setValue('table_ref', tableRecord.getUniqueValue());
+            }
+        }
         var table = this._str(current.getValue('table'));
         var ancestors = this.ancestors(table);
         var typeField = this._typeFieldOf(ancestors);

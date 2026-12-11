@@ -1,4 +1,4 @@
-import { BusinessRule, ScriptInclude } from '@servicenow/sdk/core'
+import { BusinessRule, ClientScript, ScriptInclude } from '@servicenow/sdk/core'
 
 ScriptInclude({
     $id: Now.ID['mygraph-projects-script-include'],
@@ -22,4 +22,27 @@ BusinessRule({
     description:
         'The table must be Node, Node Entry or Link (or extend one of them); type references that do not fit the table are cleared.',
     script: Now.include('./detail-field-check.server.js'),
+})
+
+ClientScript({
+    $id: Now.ID['mygraph-cs-detail-field-table'],
+    name: 'MyGraph: detail field table name',
+    table: 'x_2212197_mygraph_detail_field',
+    type: 'onChange',
+    field: 'table_ref',
+    uiType: 'all',
+    active: true,
+    description: 'Copies the selected table name into "Table name" so the Field choices follow the table.',
+    script: Now.include('./detail-field-table.client.js'),
+})
+
+ClientScript({
+    $id: Now.ID['mygraph-cs-detail-field-load'],
+    name: 'MyGraph: detail field form',
+    table: 'x_2212197_mygraph_detail_field',
+    type: 'onLoad',
+    uiType: 'all',
+    active: true,
+    description: 'Element table is mandatory; Table only mirrors its name and is read-only.',
+    script: Now.include('./detail-field-load.client.js'),
 })
