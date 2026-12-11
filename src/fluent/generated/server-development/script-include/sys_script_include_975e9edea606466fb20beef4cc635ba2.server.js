@@ -116,6 +116,131 @@ MyGraphService.prototype = {
     },
 
     /* ================================================================== */
+    /* Filters                                                             */
+    /* ================================================================== */
+
+    FILTER_KEYS: ['layers', 'node_types', 'entry_types', 'link_types', 'node_tags', 'entry_tags', 'link_tags'],
+
+    emptyFilter: function () {
+        var filter = {};
+        for (var i = 0; i < this.FILTER_KEYS.length; i++) {
+            filter[this.FILTER_KEYS[i]] = [];
+        }
+        return filter;
+    },
+
+    /**
+     * Reads the predefined filters from the query parameters: comma separated
+     * sys_ids per key. Anything that is not a sys_id is dropped, so the values
+     * can be put into encoded queries safely. Empty list = no restriction.
+     */
+    readFilter: function (request) {
+        var filter = this.emptyFilter();
+        for (var i = 0; i < this.FILTER_KEYS.length; i++) {
+            var key = this.FILTER_KEYS[i];
+            var parts = this.queryParam(request, key).split(',');
+            for (var p = 0; p < parts.length; p++) {
+                var id = this._trim(parts[p]);
+                if (/^[0-9a-f]{32}$/.test(id)) {
+                    filter[key].push(id);
+                }
+            }
+        }
+        return filter;
+    },
+
+    _filterActive: function (filter) {
+        for (var i = 0; i < this.FILTER_KEYS.length; i++) {
+            if (filter[this.FILTER_KEYS[i]].length) {
+                return true;
+            }
+        }
+        return false;
+    },
+
+    /**
+     * Encoded query restricting an element table by type (typeIN) and tag (an
+     * element_tag record with one of the tags must exist). '' = no restriction.
+     */
+    _elementCondition: function (types, tags) {
+        var parts = [];
+        if (types && types.length) {
+            parts.push('typeIN' + types.join(','));
+        }
+        if (tags && tags.length) {
+            parts.push('RLQUERY' + this.TABLE_ELEMENT_TAG + '.element,>=1^tagIN' + tags.join(',') + '^ENDRLQUERY');
+        }
+        return parts.join('^');
+    },
+
+    _visibleLayers: function (allLayers, filter) {
+        if (!filter.layers.length) {
+            return allLayers;
+        }
+        var wanted = {};
+        for (var i = 0; i < filter.layers.length; i++) {
+            wanted[filter.layers[i]] = true;
+        }
+        var result = [];
+        for (var l = 0; l < allLayers.length; l++) {
+            if (wanted[allLayers[l].sys_id]) {
+                result.push(allLayers[l]);
+            }
+        }
+        return result;
+    },
+
+    /**
+     * Which link targets outside the current view are visible under the filter:
+     * a node in a visible layer that passes the node filter, or an entry that
+     * passes the entry filter and whose node is visible. Returns null when no
+     * filter is active (everything visible, no extra queries).
+     */
+    _visibleTargets: function (ids, filter, visibleLayers) {
+        if (!this._filterActive(filter)) {
+            return null;
+        }
+        var visible = {};
+        if (!ids || !ids.length) {
+            return visible;
+        }
+        var self = this;
+        var layerVisible = {};
+        for (var l = 0; l < visibleLayers.length; l++) {
+            layerVisible[visibleLayers[l].sys_id] = true;
+        }
+        var nodeCondition = this._elementCondition(filter.node_types, filter.node_tags);
+
+        this._eachInChunks(this.TABLE_NODE, 'sys_id', ids, function (gr) {
+            if (layerVisible[self._str(gr.getValue('layer'))]) {
+                visible[gr.getUniqueValue()] = true;
+            }
+        }, nodeCondition);
+
+        var ownerOf = {};
+        var owners = {};
+        this._eachInChunks(this.TABLE_ENTRY, 'sys_id', ids, function (gr) {
+            var owner = self._str(gr.getValue('node'));
+            ownerOf[gr.getUniqueValue()] = owner;
+            owners[owner] = true;
+        }, this._elementCondition(filter.entry_types, filter.entry_tags));
+
+        var ownerVisible = {};
+        this._eachInChunks(this.TABLE_NODE, 'sys_id', this._keys(owners), function (gr) {
+            if (layerVisible[self._str(gr.getValue('layer'))]) {
+                ownerVisible[gr.getUniqueValue()] = true;
+            }
+        }, nodeCondition);
+
+        for (var entryId in ownerOf) {
+            if (this._has(ownerOf, entryId) && ownerVisible[ownerOf[entryId]]) {
+                visible[entryId] = true;
+            }
+        }
+        return visible;
+    },
+
+    /* ================================================================== */
     /* 1. GET /layers                                                      */
     /* ================================================================== */
 
@@ -132,29 +257,49 @@ MyGraphService.prototype = {
      * layer is the first layer of the window, followed by the next layers by
      * order. Nodes are collapsed (no entries, no entry counter), links of node
      * entries are rolled up onto their parent nodes.
+     *
+     * The optional filter (see readFilter) hides layers and restricts nodes,
+     * entries and links by type and tag; a link is only shown when both of its
+     * endpoints are visible.
      */
-    getGlobalView: function (layerSysId, span) {
+    getGlobalView: function (layerSysId, span, filter) {
         var self = this;
+        filter = filter || this.emptyFilter();
         var allLayers = this._loadLayers();
         var layerNames = this._layerNameMap(allLayers);
+        var visibleLayers = this._visibleLayers(allLayers, filter);
         var windowSize = this._clampSpan(span);
 
         var startIndex = 0;
         var requestedLayer = this._str(layerSysId);
         if (requestedLayer) {
             startIndex = -1;
+            var requestedOrder = null;
             for (var i = 0; i < allLayers.length; i++) {
                 if (allLayers[i].sys_id === requestedLayer) {
-                    startIndex = i;
+                    requestedOrder = allLayers[i].order;
                     break;
                 }
             }
-            if (startIndex === -1) {
+            if (requestedOrder === null) {
                 this._fail(404, 'Layer "' + requestedLayer + '" does not exist.');
+            }
+            /* a hidden start layer falls back to the next visible layer */
+            for (var v = 0; v < visibleLayers.length; v++) {
+                if (visibleLayers[v].sys_id === requestedLayer) {
+                    startIndex = v;
+                    break;
+                }
+                if (startIndex === -1 && visibleLayers[v].order >= requestedOrder) {
+                    startIndex = v;
+                }
+            }
+            if (startIndex === -1) {
+                startIndex = Math.max(0, visibleLayers.length - windowSize);
             }
         }
 
-        var windowLayers = allLayers.slice(startIndex, startIndex + windowSize);
+        var windowLayers = visibleLayers.slice(startIndex, startIndex + windowSize);
         if (!windowLayers.length) {
             return { layers: [], nodes: [], edges: [], stubs: [] };
         }
@@ -168,6 +313,7 @@ MyGraphService.prototype = {
         var nodes = [];
         var nodeIds = [];
         var isNode = {};
+        var nodeCondition = this._elementCondition(filter.node_types, filter.node_tags);
         this._eachInChunks(this.TABLE_NODE, 'layer', windowLayerIds, function (gr) {
             var sysId = gr.getUniqueValue();
             isNode[sysId] = true;
@@ -180,7 +326,7 @@ MyGraphService.prototype = {
                 pos_y: self._float(gr.getValue('pos_y')),
                 type: self._str(gr.getValue('type')),
             });
-        });
+        }, nodeCondition);
 
         if (!nodeIds.length) {
             return { layers: windowLayers, nodes: [], edges: [], stubs: [] };
@@ -193,7 +339,7 @@ MyGraphService.prototype = {
             windowLinks.push(link);
             if (!isNode[link.a]) entryEndpoints[link.a] = true;
             if (!isNode[link.b]) entryEndpoints[link.b] = true;
-        });
+        }, this._elementCondition(filter.link_types, filter.link_tags));
 
         /* --- owners of the entry endpoints only, to roll links up to their node --- */
         var entryOwner = {};
@@ -203,7 +349,7 @@ MyGraphService.prototype = {
             if (isNode[owner]) {
                 entryOwner[sysId] = owner;
             }
-        });
+        }, this._elementCondition(filter.entry_types, filter.entry_tags));
 
         var edges = [];
         var edgeByPair = {};
@@ -246,10 +392,14 @@ MyGraphService.prototype = {
             classify(windowLinks[w]);
         }
 
+        var visibleTargets = this._visibleTargets(this._keys(outsideIds), filter, visibleLayers);
         var targets = this._resolveTargets(this._keys(outsideIds), layerNames);
         var stubs = [];
         for (var s = 0; s < pendingStubs.length; s++) {
             var pending = pendingStubs[s];
+            if (visibleTargets && !visibleTargets[pending.target_element]) {
+                continue;
+            }
             var target = targets[pending.target_element] || {};
             stubs.push({
                 node: pending.node,
@@ -268,9 +418,10 @@ MyGraphService.prototype = {
     /* 3. GET /layer/{layerSysId}                                          */
     /* ================================================================== */
 
-    /** Layer view: exactly one layer with expanded nodes. */
-    getLayerView: function (layerSysId) {
+    /** Layer view: exactly one layer with expanded nodes, restricted by the optional filter. */
+    getLayerView: function (layerSysId, filter) {
         var self = this;
+        filter = filter || this.emptyFilter();
         var layerId = this._str(layerSysId);
         if (!layerId) {
             this._fail(400, 'A layer sys_id is required.');
@@ -293,6 +444,10 @@ MyGraphService.prototype = {
         var elementClass = {};
         var nodeGr = new GlideRecord(this.TABLE_NODE);
         nodeGr.addQuery('layer', layerId);
+        var nodeCondition = this._elementCondition(filter.node_types, filter.node_tags);
+        if (nodeCondition) {
+            nodeGr.addEncodedQuery(nodeCondition);
+        }
         nodeGr.query();
         while (nodeGr.next()) {
             var nodeId = nodeGr.getUniqueValue();
@@ -330,7 +485,7 @@ MyGraphService.prototype = {
                 type: self._str(gr.getValue('type')),
             });
             elementClass[entryId] = self.TABLE_ENTRY;
-        });
+        }, this._elementCondition(filter.entry_types, filter.entry_tags));
         for (var n = 0; n < nodes.length; n++) {
             nodes[n].entries.sort(this._byOrderThenName);
         }
@@ -363,13 +518,22 @@ MyGraphService.prototype = {
                 pendingStubs.push({ element: insideId, link_id: link.sys_id, target_element: outsideId });
                 outsideIds[outsideId] = true;
             }
-        });
+        }, this._elementCondition(filter.link_types, filter.link_tags));
 
-        var layerNames = this._layerNameMap(this._loadLayers());
+        var allLayers = this._loadLayers();
+        var layerNames = this._layerNameMap(allLayers);
+        var visibleTargets = this._visibleTargets(
+            this._keys(outsideIds),
+            filter,
+            this._visibleLayers(allLayers, filter)
+        );
         var targets = this._resolveTargets(this._keys(outsideIds), layerNames);
         var stubs = [];
         for (var s = 0; s < pendingStubs.length; s++) {
             var pending = pendingStubs[s];
+            if (visibleTargets && !visibleTargets[pending.target_element]) {
+                continue;
+            }
             var target = targets[pending.target_element] || {};
             stubs.push({
                 element: pending.element,
@@ -831,12 +995,18 @@ MyGraphService.prototype = {
         return value > this.MAX_SPAN ? this.MAX_SPAN : value;
     },
 
-    /** Runs a query per IN chunk and calls back for every record. */
-    _eachInChunks: function (table, field, values, callback) {
+    /**
+     * Runs a query per IN chunk and calls back for every record. An optional
+     * encoded query (e.g. a filter condition) is added to every chunk.
+     */
+    _eachInChunks: function (table, field, values, callback, extraQuery) {
         var chunks = this._chunk(values, this.CHUNK_SIZE);
         for (var c = 0; c < chunks.length; c++) {
             var gr = new GlideRecord(table);
             gr.addQuery(field, 'IN', chunks[c].join(','));
+            if (extraQuery) {
+                gr.addEncodedQuery(extraQuery);
+            }
             gr.query();
             while (gr.next()) {
                 callback(gr);
@@ -850,7 +1020,7 @@ MyGraphService.prototype = {
      * Resolved by the database through the endpoint references, so the cost
      * depends on the number of links, not on the number of node entries.
      */
-    _forEachLinkInLayers: function (layerIds, callback) {
+    _forEachLinkInLayers: function (layerIds, callback, extraQuery) {
         if (!layerIds || !layerIds.length) {
             return;
         }
@@ -859,6 +1029,9 @@ MyGraphService.prototype = {
         var asEntry = '.ref_' + this.TABLE_ENTRY + '.node.layerIN' + list;
         var gr = new GlideRecord(this.TABLE_LINK);
         gr.addEncodedQuery('a' + asNode + '^ORb' + asNode + '^ORa' + asEntry + '^ORb' + asEntry);
+        if (extraQuery) {
+            gr.addEncodedQuery(extraQuery);
+        }
         gr.query();
         while (gr.next()) {
             callback({

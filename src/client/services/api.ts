@@ -62,10 +62,14 @@ async function request<T>(path: string, method = 'GET', body?: unknown): Promise
 export const api = {
     getLayers: () => request<{ layers: Layer[] }>('/layers'),
 
-    getGlobal: (layer: string, span: number) =>
-        request<GlobalData>(`/global?layer=${encodeURIComponent(layer)}&span=${encodeURIComponent(String(span))}`),
+    /** filter: query fragment from filterQuery(), e.g. "&node_types=..." or "". */
+    getGlobal: (layer: string, span: number, filter = '') =>
+        request<GlobalData>(
+            `/global?layer=${encodeURIComponent(layer)}&span=${encodeURIComponent(String(span))}${filter}`,
+        ),
 
-    getLayer: (layer: string) => request<LayerData>(`/layer/${encodeURIComponent(layer)}`),
+    getLayer: (layer: string, filter = '') =>
+        request<LayerData>(`/layer/${encodeURIComponent(layer)}${filter ? `?${filter.slice(1)}` : ''}`),
 
     getElement: (sysId: string) => request<ElementDetail>(`/element/${encodeURIComponent(sysId)}`),
 

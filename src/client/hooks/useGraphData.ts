@@ -2,8 +2,17 @@ import { useCallback, useEffect, useState } from 'react'
 import { api } from '../services/api'
 import { GlobalData, Layer, LayerData } from '../services/types'
 
-/** Loads layers plus both views; both views read the same backing data. */
-export function useGraphData(startLayer: string, span: number, layerId: string, onError: (error: unknown) => void) {
+/**
+ * Loads layers plus both views; both views read the same backing data.
+ * filter is the query fragment from filterQuery(); a change reloads both views.
+ */
+export function useGraphData(
+    startLayer: string,
+    span: number,
+    layerId: string,
+    filter: string,
+    onError: (error: unknown) => void,
+) {
     const [layers, setLayers] = useState<Layer[]>([])
     const [layersLoading, setLayersLoading] = useState(true)
     const [globalData, setGlobalData] = useState<GlobalData | null>(null)
@@ -49,7 +58,7 @@ export function useGraphData(startLayer: string, span: number, layerId: string, 
         }
         let cancelled = false
         setGlobalLoading(true)
-        api.getGlobal(startLayer, span)
+        api.getGlobal(startLayer, span, filter)
             .then((result) => {
                 if (!cancelled) setGlobalData(result)
             })
@@ -62,7 +71,7 @@ export function useGraphData(startLayer: string, span: number, layerId: string, 
         return () => {
             cancelled = true
         }
-    }, [startLayer, span, ticks.global, onError])
+    }, [startLayer, span, filter, ticks.global, onError])
 
     useEffect(() => {
         if (!layerId) {
@@ -71,7 +80,7 @@ export function useGraphData(startLayer: string, span: number, layerId: string, 
         }
         let cancelled = false
         setLayerLoading(true)
-        api.getLayer(layerId)
+        api.getLayer(layerId, filter)
             .then((result) => {
                 if (!cancelled) setLayerData(result)
             })
@@ -84,7 +93,7 @@ export function useGraphData(startLayer: string, span: number, layerId: string, 
         return () => {
             cancelled = true
         }
-    }, [layerId, ticks.layer, onError])
+    }, [layerId, filter, ticks.layer, onError])
 
     return {
         layers,

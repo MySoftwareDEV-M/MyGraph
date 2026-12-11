@@ -1,4 +1,5 @@
 import React, { useCallback, useEffect, useMemo, useState } from 'react'
+import { Button } from '@servicenow/react-components/Button'
 import { Heading } from '@servicenow/react-components/Heading'
 import { Loader } from '@servicenow/react-components/Loader'
 import { Select, SelectSelectedItemSet } from '@servicenow/react-components/Select'
@@ -6,6 +7,7 @@ import Panel from './components/Panel'
 import ConfirmDialog, { ConfirmRequest } from './components/ConfirmDialog'
 import DetailPanel from './components/DetailPanel'
 import ErrorStack from './components/ErrorStack'
+import FilterBar from './components/FilterBar'
 import GlobalToolbar from './components/GlobalToolbar'
 import GlobalView from './components/GlobalView'
 import LayerLinksToolbar from './components/LayerToolbar'
@@ -27,6 +29,7 @@ import {
     kindOfClass,
 } from './services/types'
 import { applyClick, idsOfKind } from './utils/selection'
+import { activeFilterCount, filterQuery } from './utils/filter'
 import { buildTypeIndex } from './utils/typeStyles'
 
 const PANE_ITEMS = [
@@ -55,7 +58,16 @@ export default function App() {
         layerLoading,
         reloadGlobal,
         reloadBoth,
-    } = useGraphData(route.start, route.span, route.layer, notifyError)
+    } = useGraphData(route.start, route.span, route.layer, filterQuery(route.filter), notifyError)
+
+    const filterCount = activeFilterCount(route.filter)
+    const [showFilters, setShowFilters] = useState(filterCount > 0)
+
+    // Layers left after the layer filter; pickers and the defaults below use these.
+    const visibleLayers = useMemo(() => {
+        if (route.filter.layers.length === 0) return layers
+        return layers.filter(layer => route.filter.layers.indexOf(layer.sys_id) !== -1)
+    }, [layers, route.filter.layers])
 
     const { queue } = usePositionSaver(notifyError, reloadGlobal)
 
@@ -85,16 +97,24 @@ export default function App() {
         if (!newLinkType && types.defaultLink) setNewLinkType(types.defaultLink)
     }, [types.defaultLink, newLinkType])
 
-    // Pick sensible defaults as soon as the layer list is known.
+    // Pick sensible defaults as soon as the layer list is known, and move off
+    // layers that the layer filter hides (to the next visible layer by order).
     useEffect(() => {
-        if (layers.length === 0) return
-        const known = (sysId: string) => layers.some(layer => layer.sys_id === sysId)
-        const start = known(route.start) ? route.start : layers[0].sys_id
-        const layer = known(route.layer) ? route.layer : start
+        if (visibleLayers.length === 0) return
+        const pick = (sysId: string) => {
+            if (visibleLayers.some(layer => layer.sys_id === sysId)) return sysId
+            const current = layers.filter(layer => layer.sys_id === sysId)[0]
+            const next = current
+                ? visibleLayers.filter(layer => layer.order >= current.order)[0]
+                : undefined
+            return (next || visibleLayers[0]).sys_id
+        }
+        const start = pick(route.start)
+        const layer = route.layer ? pick(route.layer) : start
         if (start !== route.start || layer !== route.layer) {
             navigate({ start, layer }, true)
         }
-    }, [layers, route.start, route.layer, navigate])
+    }, [layers, visibleLayers, route.start, route.layer, navigate])
 
     const jumpToElement = useCallback(
         (targetLayer: string, targetElement: string, targetClass?: string) => {
@@ -240,11 +260,22 @@ export default function App() {
     const showGlobal = route.pane !== 'layer'
     const showLayer = route.pane !== 'global'
     const empty = !layersLoading && layers.length === 0
+    const allFiltered = !layersLoading && !empty && visibleLayers.length === 0
 
     return (
         <div className={`mg-app mg-app--${route.pane}`}>
             <header className="mg-app__head">
                 <Heading label="MyGraph" level={1} variant="header-primary" hasNoMargin />
+                <div className="mg-app__filter-toggle">
+                    <Button
+                        label={filterCount > 0 ? `Filters (${filterCount})` : 'Filters'}
+                        size="sm"
+                        variant={filterCount > 0 ? 'primary' : 'secondary'}
+                        icon={showFilters ? 'filter-hide-outline' : 'filter-outline'}
+                        configAria={{ 'aria-expanded': showFilters }}
+                        onClicked={() => setShowFilters(current => !current)}
+                    />
+                </div>
                 <div className="mg-app__pane-select">
                     <Select
                         label="View"
@@ -256,6 +287,16 @@ export default function App() {
                     />
                 </div>
             </header>
+
+            {showFilters ? (
+                <FilterBar
+                    filter={route.filter}
+                    layers={layers}
+                    tags={tags}
+                    types={types}
+                    onChange={filter => navigate({ filter })}
+                />
+            ) : null}
 
             <ErrorStack notices={notices} onDismiss={dismiss} />
 
@@ -279,7 +320,14 @@ export default function App() {
                 </div>
             ) : null}
 
-            {!empty && !layersLoading ? (
+            {allFiltered ? (
+                <div className="mg-empty" role="status">
+                    <Heading label="All layers are filtered out" level={2} variant="title-primary" />
+                    <p className="mg-muted">Select at least one layer in the layer filter.</p>
+                </div>
+            ) : null}
+
+            {!empty && !allFiltered && !layersLoading ? (
                 <main className="mg-app__main">
                     {showGlobal ? (
                         <Panel
@@ -288,7 +336,7 @@ export default function App() {
                             loading={globalLoading}
                             toolbar={
                                 <GlobalToolbar
-                                    layers={layers}
+                                    layers={visibleLayers}
                                     startLayer={route.start}
                                     span={route.span}
                                     onStartLayerChange={start => navigate({ start })}
@@ -323,7 +371,7 @@ export default function App() {
                             loading={layerLoading}
                             toolbar={
                                 <LayerLinksToolbar
-                                    layers={layers}
+                                    layers={visibleLayers}
                                     layerId={route.layer}
                                     linkTypes={types.linkList}
                                     newLinkType={newLinkType}

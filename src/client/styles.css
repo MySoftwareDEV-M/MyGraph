@@ -94,6 +94,31 @@ main {
     max-inline-size: 100%;
 }
 
+.mg-app__filter-toggle {
+    margin-inline-start: auto;
+}
+
+/* Filter bar: predefined filters for layers, types and tags */
+.mg-filters {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(11rem, 1fr));
+    align-items: end;
+    gap: var(--mg-space-sm) var(--mg-space-md);
+    padding: var(--mg-space-md);
+    background-color: var(--mg-color-surface-card);
+    border: 1px solid var(--mg-color-border-card);
+    border-radius: var(--mg-radius-card);
+}
+
+.mg-filters__field {
+    min-inline-size: 0;
+}
+
+.mg-filters__actions {
+    display: flex;
+    justify-content: flex-end;
+}
+
 .mg-app__loading,
 .mg-empty {
     display: flex;

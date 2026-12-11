@@ -1,4 +1,5 @@
 import { useCallback, useEffect, useRef, useState } from 'react'
+import { GraphFilter, readFilter, writeFilter } from '../utils/filter'
 import { clamp } from '../utils/layout'
 
 export type Pane = 'both' | 'global' | 'layer'
@@ -11,6 +12,8 @@ export interface Route {
     /** Number of layers in the Global View window (1-3). */
     span: number
     pane: Pane
+    /** Predefined filters (layers, types, tags). */
+    filter: GraphFilter
 }
 
 const readRoute = (): Route => {
@@ -21,6 +24,7 @@ const readRoute = (): Route => {
         layer: params.get('layer') || '',
         span: clamp(parseInt(params.get('span') || '2', 10) || 2, 1, 3),
         pane: pane === 'global' || pane === 'layer' ? pane : 'both',
+        filter: readFilter(params),
     }
 }
 
@@ -40,6 +44,7 @@ export function useRoute() {
         if (merged.layer) params.set('layer', merged.layer)
         params.set('span', String(merged.span))
         params.set('pane', merged.pane)
+        writeFilter(params, merged.filter)
         const url = `${window.location.pathname}?${params.toString()}`
         if (replace) window.history.replaceState({}, '', url)
         else window.history.pushState({}, '', url)
