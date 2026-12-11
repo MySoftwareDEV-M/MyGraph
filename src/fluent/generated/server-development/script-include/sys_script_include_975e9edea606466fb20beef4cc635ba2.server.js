@@ -9,9 +9,10 @@
  * Tables (never changed here):
  *   x_2212197_mygraph_element     name                       (base, extensible)
  *   x_2212197_mygraph_layer       name, order, description
- *   x_2212197_mygraph_node        layer, pos_x, pos_y        (extends element)
- *   x_2212197_mygraph_node_entry  node, order                (extends element)
- *   x_2212197_mygraph_link        a, b                       (extends element, undirected)
+ *   x_2212197_mygraph_node        layer, pos_x, pos_y, type  (extends element)
+ *   x_2212197_mygraph_node_entry  node, order, type          (extends element)
+ *   x_2212197_mygraph_link        a, b, type                 (extends element; a = start, b = end)
+ *   x_2212197_mygraph_*_type      styling per type, see MyGraphTypes
  *   x_2212197_mygraph_tag         name, color, description
  *   x_2212197_mygraph_element_tag element, tag
  */
@@ -25,6 +26,9 @@ MyGraphService.prototype = {
     TABLE_LINK: 'x_2212197_mygraph_link',
     TABLE_TAG: 'x_2212197_mygraph_tag',
     TABLE_ELEMENT_TAG: 'x_2212197_mygraph_element_tag',
+    TABLE_NODE_TYPE: 'x_2212197_mygraph_node_type',
+    TABLE_ENTRY_TYPE: 'x_2212197_mygraph_entry_type',
+    TABLE_LINK_TYPE: 'x_2212197_mygraph_link_type',
 
     /** Maximum number of adjacent layers the global view may show at once. */
     MAX_SPAN: 3,
@@ -174,6 +178,7 @@ MyGraphService.prototype = {
                 layer: self._str(gr.getValue('layer')),
                 pos_x: self._float(gr.getValue('pos_x')),
                 pos_y: self._float(gr.getValue('pos_y')),
+                type: self._str(gr.getValue('type')),
             });
         });
 
@@ -219,8 +224,11 @@ MyGraphService.prototype = {
                 var second = ownerA < ownerB ? ownerB : ownerA;
                 var key = first + '|' + second;
                 if (!edgeByPair[key]) {
-                    edgeByPair[key] = { a_node: first, b_node: second, count: 0, link_ids: [] };
+                    edgeByPair[key] = { a_node: first, b_node: second, count: 0, link_ids: [], type: link.type };
                     edges.push(edgeByPair[key]);
+                } else if (edgeByPair[key].type !== link.type) {
+                    /* links of different types rolled up: the edge is drawn neutral */
+                    edgeByPair[key].type = '';
                 }
                 edgeByPair[key].count++;
                 edgeByPair[key].link_ids.push(link.sys_id);
@@ -293,6 +301,7 @@ MyGraphService.prototype = {
                 name: this._str(nodeGr.getValue('name')),
                 pos_x: this._float(nodeGr.getValue('pos_x')),
                 pos_y: this._float(nodeGr.getValue('pos_y')),
+                type: this._str(nodeGr.getValue('type')),
                 entries: [],
             };
             nodes.push(node);
@@ -318,6 +327,7 @@ MyGraphService.prototype = {
                 sys_id: entryId,
                 name: self._str(gr.getValue('name')),
                 order: self._int(gr.getValue('order')),
+                type: self._str(gr.getValue('type')),
             });
             elementClass[entryId] = self.TABLE_ENTRY;
         });
@@ -342,6 +352,7 @@ MyGraphService.prototype = {
                     b: link.b,
                     a_class: elementClass[link.a],
                     b_class: elementClass[link.b],
+                    type: link.type,
                 });
                 return;
             }
@@ -492,12 +503,17 @@ MyGraphService.prototype = {
     /**
      * Creates a link. All validation is done by the business rule
      * "MyGraph Link Integrity"; its abort is caught here and reported as 400.
+     * Without a type the business rule "MyGraph: default type" sets the default.
      */
-    createLink: function (a, b) {
+    createLink: function (a, b, type) {
         var endpointA = this._str(a);
         var endpointB = this._str(b);
+        var typeId = this._str(type);
         if (!endpointA || !endpointB) {
             this._fail(400, 'Both endpoints "a" and "b" are required.');
+        }
+        if (typeId && !new MyGraphTypes().exists(this.TABLE_LINK_TYPE, typeId)) {
+            this._fail(400, 'Link Type "' + typeId + '" does not exist.');
         }
 
         this._flushSessionMessages();
@@ -506,6 +522,9 @@ MyGraphService.prototype = {
         link.initialize();
         link.setValue('a', endpointA);
         link.setValue('b', endpointB);
+        if (typeId) {
+            link.setValue('type', typeId);
+        }
         var sysId = link.insert();
         if (!sysId) {
             this._fail(400, this._abortMessage('The link could not be created.'));
@@ -847,6 +866,7 @@ MyGraphService.prototype = {
                 name: this._str(gr.getValue('name')),
                 a: this._str(gr.getValue('a')),
                 b: this._str(gr.getValue('b')),
+                type: this._str(gr.getValue('type')),
             });
         }
     },
@@ -979,6 +999,7 @@ MyGraphService.prototype = {
         }
         var layerId = this._str(node.getValue('layer'));
         return {
+            type: new MyGraphTypes().typeName(this.TABLE_NODE_TYPE, node.getValue('type')),
             layer: layerId,
             layer_name: this._str(layerNames[layerId]),
             pos_x: this._float(node.getValue('pos_x')),
@@ -1005,6 +1026,7 @@ MyGraphService.prototype = {
         }
         var layerNames = this._layerNameMap(this._loadLayers());
         return {
+            type: new MyGraphTypes().typeName(this.TABLE_ENTRY_TYPE, entry.getValue('type')),
             node: nodeId,
             node_name: nodeName,
             layer: layerId,
@@ -1025,6 +1047,7 @@ MyGraphService.prototype = {
         var infoA = basics[endpointA] || {};
         var infoB = basics[endpointB] || {};
         return {
+            type: new MyGraphTypes().typeName(this.TABLE_LINK_TYPE, link.getValue('type')),
             a: endpointA,
             a_name: this._str(infoA.name),
             a_class: this._str(infoA.sys_class_name),

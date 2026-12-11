@@ -1,8 +1,10 @@
 import React from 'react'
-import { ElementKind, LayerNode, Selected } from '../services/types'
+import { ElementKind, EntryType, LayerNode, NodeType, Selected } from '../services/types'
 import { Point } from '../utils/anchors'
 import { HEAD_H, NODE_W, ROW_H, bodyHeight, maxScroll, visibleRows } from '../utils/layout'
 import { isSelected } from '../utils/selection'
+import { fillClass, join, strokeClasses, textClasses, textInset } from '../utils/typeStyles'
+import { ShapeOutline } from './TypeShapes'
 
 interface Props {
     /** React list key; declared because the client build checks props structurally. */
@@ -11,6 +13,10 @@ interface Props {
     position: Point
     scroll: number
     selection: Selected[]
+    /** Type of the node; undefined keeps the standard look. */
+    nodeType: NodeType | undefined
+    /** All entry types by sys_id (stable object, shared by all nodes). */
+    entryTypes: Record<string, EntryType>
     onElementMouseDown: (event: React.MouseEvent, id: string, kind: ElementKind) => void
     onConnectorMouseDown: (event: React.MouseEvent, id: string, kind: ElementKind) => void
     onSelect: (id: string, kind: ElementKind, additive: boolean) => void
@@ -27,6 +33,8 @@ function LayerNodeShape({
     position,
     scroll,
     selection,
+    nodeType,
+    entryTypes,
     onElementMouseDown,
     onConnectorMouseDown,
     onSelect,
@@ -77,17 +85,22 @@ function LayerNodeShape({
                 onKeyDown={event => keySelect(event, node.sys_id, 'node')}
             >
                 <title>{node.name}</title>
-                <rect
-                    className={nodeSelected ? 'mg-node mg-node--selected' : 'mg-node'}
+                <ShapeOutline
+                    shape={nodeType && nodeType.shape}
+                    className={join(
+                        'mg-node',
+                        strokeClasses(nodeType),
+                        fillClass(nodeType),
+                        nodeSelected ? 'mg-node--selected' : '',
+                    )}
                     x={position.x}
                     y={position.y}
                     width={NODE_W}
                     height={HEAD_H}
-                    rx={4}
                 />
                 <text
-                    className="mg-node__title"
-                    x={position.x + 10}
+                    className={join('mg-node__title', textClasses(nodeType))}
+                    x={position.x + textInset(nodeType && nodeType.shape, HEAD_H)}
                     y={position.y + HEAD_H / 2 + 4}
                 >
                     {node.name}
@@ -130,6 +143,9 @@ function LayerNodeShape({
                                 const index = rows.first + offset
                                 const rowY = bodyTop + index * ROW_H
                                 const entrySelected = isSelected(selection, entry.sys_id)
+                                const entryType = entryTypes[entry.type]
+                                const rowShape = entryType && entryType.shape
+                                const inset = rowShape && rowShape !== 'rectangle' ? 2 : 0
                                 return (
                                     <g
                                         key={entry.sys_id}
@@ -148,20 +164,22 @@ function LayerNodeShape({
                                         }
                                     >
                                         <title>{entry.name}</title>
-                                        <rect
-                                            className={
-                                                entrySelected
-                                                    ? 'mg-row mg-row--selected'
-                                                    : 'mg-row'
-                                            }
-                                            x={position.x}
-                                            y={rowY}
-                                            width={NODE_W}
-                                            height={ROW_H}
+                                        <ShapeOutline
+                                            shape={rowShape || 'rectangle'}
+                                            className={join(
+                                                'mg-row',
+                                                strokeClasses(entryType),
+                                                fillClass(entryType),
+                                                entrySelected ? 'mg-row--selected' : '',
+                                            )}
+                                            x={position.x + inset}
+                                            y={rowY + inset / 2}
+                                            width={NODE_W - inset * 2}
+                                            height={ROW_H - inset}
                                         />
                                         <text
-                                            className="mg-row__label"
-                                            x={position.x + 14}
+                                            className={join('mg-row__label', textClasses(entryType))}
+                                            x={position.x + (rowShape === 'pill' ? ROW_H / 2 + 6 : 14)}
                                             y={rowY + ROW_H / 2 + 4}
                                         >
                                             {entry.name}

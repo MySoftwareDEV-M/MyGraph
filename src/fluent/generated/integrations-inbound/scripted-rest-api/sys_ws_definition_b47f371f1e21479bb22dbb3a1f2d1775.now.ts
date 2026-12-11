@@ -10,6 +10,16 @@ RestApi({
     shortDescription: 'Data and mutation service for the MyGraph global view and layer view.',
     routes: [
         {
+            $id: Now.ID['mygraph-route-get-types'],
+            name: 'Get types',
+            consumes: 'application/json',
+            script: Now.include('./get-types.js'),
+            produces: 'application/json',
+            path: '/types',
+            enforceAcl: ['d28cc08b5bed470cae6ab84f6da6e0ef'],
+            shortDescription: 'All Node, Node Entry and Link Types with their styling values.',
+        },
+        {
             $id: Now.ID['0080ef4b1a0a44f49a14d96f7baceee2'],
             name: 'Get layers',
             consumes: 'application/json',
@@ -152,8 +162,8 @@ RestApi({
             produces: 'application/json',
             path: '/links',
             enforceAcl: ['d102385c5f764105b01dba09039adde5'],
-            shortDescription: 'Creates an undirected link between two endpoints.',
-            requestExample: '{ "a": "...", "b": "..." }',
+            shortDescription: 'Creates a link between two endpoints, optionally with a Link Type.',
+            requestExample: '{ "a": "...", "b": "...", "type": "..." }',
         },
     ],
 })

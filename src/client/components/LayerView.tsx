@@ -27,6 +27,8 @@ import {
 import { applyClick, idsOfKind, mergeSelection } from '../utils/selection'
 import LayerLinks from './LayerLinks'
 import LayerNodeShape from './LayerNodeShape'
+import { LinkMarkers } from './TypeShapes'
+import { TypeIndex } from '../utils/typeStyles'
 
 type Interaction =
     | { kind: 'none' }
@@ -39,6 +41,7 @@ type Interaction =
 interface Props {
     data: LayerData
     selection: Selected[]
+    types: TypeIndex
     canvas: ReturnType<typeof useViewport>
     onSelectionChange: (next: Selected[]) => void
     onPersistPositions: (updates: PositionUpdate[]) => void
@@ -56,6 +59,7 @@ const CULL_MARGIN = 80
 export default function LayerView({
     data,
     selection,
+    types,
     canvas,
     onSelectionChange,
     onPersistPositions,
@@ -558,6 +562,7 @@ export default function LayerView({
                 >
                     <path className="mg-arrow" d="M 0 0 L 8 4 L 0 8 z" />
                 </marker>
+                <LinkMarkers types={types.linkList} />
             </defs>
             <rect
                 className="mg-canvas__bg"
@@ -575,6 +580,7 @@ export default function LayerView({
                     stubs={data.stubs}
                     index={index}
                     selection={selection}
+                    linkTypes={types.links}
                     stubX={stubX}
                     onSelectLink={(id, additive) => selectElement(id, 'link', additive)}
                     onEndpointMouseDown={handleEndpointMouseDown}
@@ -587,6 +593,8 @@ export default function LayerView({
                         position={index.positions[node.sys_id]}
                         scroll={scrolls[node.sys_id] || 0}
                         selection={selection}
+                        nodeType={types.nodes[node.type]}
+                        entryTypes={types.entries}
                         onElementMouseDown={stableElementMouseDown}
                         onConnectorMouseDown={stableConnectorMouseDown}
                         onSelect={stableSelect}

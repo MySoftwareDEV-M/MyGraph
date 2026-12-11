@@ -1,14 +1,16 @@
 import React from 'react'
-import { LayerLink, LayerStub, Selected } from '../services/types'
+import { LayerLink, LayerStub, LinkType, Selected } from '../services/types'
 import { LayerIndex, endpoints } from '../utils/anchors'
 import { STUB_LEN, curve } from '../utils/layout'
 import { isSelected } from '../utils/selection'
+import { join, markerId, strokeClasses } from '../utils/typeStyles'
 
 interface Props {
     links: LayerLink[]
     stubs: LayerStub[]
     index: LayerIndex
     selection: Selected[]
+    linkTypes: Record<string, LinkType>
     stubX: number
     onSelectLink: (linkSysId: string, additive: boolean) => void
     onEndpointMouseDown: (event: React.MouseEvent, linkSysId: string, end: 'a' | 'b') => void
@@ -21,6 +23,7 @@ export default function LayerLinks({
     stubs,
     index,
     selection,
+    linkTypes,
     stubX,
     onSelectLink,
     onEndpointMouseDown,
@@ -34,6 +37,9 @@ export default function LayerLinks({
                 if (!a || !b) return null
                 const { from, to } = endpoints(a, b)
                 const selected = isSelected(selection, link.sys_id)
+                const type = linkTypes[link.type]
+                const start = type ? markerId(type.arrow_start, type.stroke_color) : ''
+                const end = type ? markerId(type.arrow_end, type.stroke_color) : ''
                 return (
                     <g key={link.sys_id}>
                         <g
@@ -61,8 +67,14 @@ export default function LayerLinks({
                                 d={curve(from.x, from.y, to.x, to.y)}
                             />
                             <path
-                                className={selected ? 'mg-link mg-link--selected' : 'mg-link'}
+                                className={join(
+                                    'mg-link',
+                                    strokeClasses(type),
+                                    selected ? 'mg-link--selected' : '',
+                                )}
                                 d={curve(from.x, from.y, to.x, to.y)}
+                                markerStart={start ? `url(#${start})` : undefined}
+                                markerEnd={end ? `url(#${end})` : undefined}
                             />
                         </g>
                         {selected ? (

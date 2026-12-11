@@ -18,6 +18,10 @@ Form({
                             field: 'layer',
                             type: 'table_field',
                         },
+                        {
+                            field: 'type',
+                            type: 'table_field',
+                        },
                     ],
                     rightElements: [
                         {

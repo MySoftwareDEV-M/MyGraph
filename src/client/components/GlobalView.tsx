@@ -1,6 +1,6 @@
 import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import { useGlobalViewport } from '../hooks/useGlobalViewport'
-import { GlobalData, GlobalNode, GlobalStub, Layer, Selected } from '../services/types'
+import { GlobalData, GlobalNode, GlobalStub, Layer, NodeType, Selected } from '../services/types'
 import {
     BAND_GAP,
     BAND_LABEL_H,
@@ -12,10 +12,20 @@ import {
     edgeWidth,
 } from '../utils/layout'
 import { isSelected } from '../utils/selection'
+import {
+    TypeIndex,
+    fillClass,
+    join,
+    strokeClasses,
+    textClasses,
+    textInset,
+} from '../utils/typeStyles'
+import { ShapeOutline } from './TypeShapes'
 
 interface Props {
     data: GlobalData
     selection: Selected[]
+    types: TypeIndex
     viewport: ReturnType<typeof useGlobalViewport>
     onSelectNode: (nodeSysId: string, additive: boolean) => void
     onJumpToStub: (stub: GlobalStub) => void
@@ -57,6 +67,7 @@ const NO_NODES: GlobalNode[] = []
 interface BandNodesProps {
     nodes: GlobalNode[]
     selection: Selected[]
+    nodeTypes: Record<string, NodeType>
     onActivate: (nodeSysId: string, additive: boolean, viaClick: boolean) => void
 }
 
@@ -64,11 +75,13 @@ interface BandNodesProps {
  * Collapsed nodes of one layer in content coordinates. Memoised: zooming and
  * moving a section only changes the transform of the surrounding group.
  */
-const BandNodes = React.memo(function BandNodes({ nodes, selection, onActivate }: BandNodesProps) {
+const BandNodes = React.memo(function BandNodes({ nodes, selection, nodeTypes, onActivate }: BandNodesProps) {
     return (
         <>
             {nodes.map(node => {
                 const selected = isSelected(selection, node.sys_id)
+                const type = nodeTypes[node.type]
+                const shape = type && type.shape
                 const x = Math.max(0, node.pos_x)
                 const y = Math.max(0, node.pos_y)
                 return (
@@ -90,15 +103,24 @@ const BandNodes = React.memo(function BandNodes({ nodes, selection, onActivate }
                         }}
                     >
                         <title>{node.name}</title>
-                        <rect
-                            className={selected ? 'mg-node mg-node--selected' : 'mg-node'}
+                        <ShapeOutline
+                            shape={shape}
+                            className={join(
+                                'mg-node',
+                                strokeClasses(type),
+                                fillClass(type),
+                                selected ? 'mg-node--selected' : '',
+                            )}
                             x={x}
                             y={y}
                             width={GLOBAL_NODE_W}
                             height={GLOBAL_NODE_H}
-                            rx={4}
                         />
-                        <text className="mg-node__title" x={x + 10} y={y + GLOBAL_NODE_H / 2 + 4}>
+                        <text
+                            className={join('mg-node__title', textClasses(type))}
+                            x={x + textInset(shape, GLOBAL_NODE_H)}
+                            y={y + GLOBAL_NODE_H / 2 + 4}
+                        >
                             {node.name}
                         </text>
                     </g>
@@ -114,7 +136,14 @@ const BandNodes = React.memo(function BandNodes({ nodes, selection, onActivate }
  * level for all layers) and can be moved independently per layer. Nodes are
  * collapsed (name only) and positions mirror the Layer View.
  */
-export default function GlobalView({ data, selection, viewport, onSelectNode, onJumpToStub }: Props) {
+export default function GlobalView({
+    data,
+    selection,
+    types,
+    viewport,
+    onSelectNode,
+    onJumpToStub,
+}: Props) {
     const svgRef = useRef<SVGSVGElement | null>(null)
     const [size, setSize] = useState({ width: 0, height: 0 })
     const [panning, setPanning] = useState(false)
@@ -352,7 +381,7 @@ export default function GlobalView({ data, selection, viewport, onSelectNode, on
                     <g key={`${edge.a_node}-${edge.b_node}`} role="presentation">
                         <title>{label}</title>
                         <path
-                            className="mg-edge"
+                            className={join('mg-edge', strokeClasses(types.links[edge.type], false))}
                             d={curve(from.x, from.y, to.x, to.y)}
                             strokeWidth={edgeWidth(edge.count)}
                         />
@@ -384,6 +413,7 @@ export default function GlobalView({ data, selection, viewport, onSelectNode, on
                             <BandNodes
                                 nodes={nodesByLayer[band.layer.sys_id] || NO_NODES}
                                 selection={selection}
+                                nodeTypes={types.nodes}
                                 onActivate={activateNode}
                             />
                         </g>

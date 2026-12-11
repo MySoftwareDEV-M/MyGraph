@@ -18,6 +18,7 @@ export interface GlobalNode {
     layer: string
     pos_x: number
     pos_y: number
+    type: string
 }
 
 export interface GlobalEdge {
@@ -25,6 +26,8 @@ export interface GlobalEdge {
     b_node: string
     count: number
     link_ids: string[]
+    /** Link Type shared by all rolled-up links, '' when they differ. */
+    type: string
 }
 
 export interface GlobalStub {
@@ -47,6 +50,7 @@ export interface NodeEntry {
     sys_id: string
     name: string
     order: number
+    type: string
 }
 
 export interface LayerNode {
@@ -54,6 +58,7 @@ export interface LayerNode {
     name: string
     pos_x: number
     pos_y: number
+    type: string
     entries: NodeEntry[]
 }
 
@@ -64,6 +69,7 @@ export interface LayerLink {
     b: string
     a_class: string
     b_class: string
+    type: string
 }
 
 export interface LayerStub {
@@ -126,4 +132,38 @@ export const KIND_LABEL: Record<ElementKind, string> = {
     node: 'Nodes',
     node_entry: 'Node Entries',
     link: 'Links',
+}
+
+/* ------------------------------------------------------------------ */
+/* Element types: styling values are choice values of the type tables */
+/* ------------------------------------------------------------------ */
+
+export interface ElementTypeStyle {
+    sys_id: string
+    name: string
+    is_default: boolean
+    stroke_color: string
+    stroke_style: string
+    stroke_width: string
+    font_color: string
+    font_size: string
+    font_style: string
+}
+
+export interface NodeType extends ElementTypeStyle {
+    fill_color: string
+    shape: string
+}
+
+export type EntryType = NodeType
+
+export interface LinkType extends ElementTypeStyle {
+    arrow_start: string
+    arrow_end: string
+}
+
+export interface TypesData {
+    node_types: NodeType[]
+    entry_types: EntryType[]
+    link_types: LinkType[]
 }

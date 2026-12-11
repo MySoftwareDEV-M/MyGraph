@@ -1,4 +1,4 @@
-import React, { useCallback, useEffect, useState } from 'react'
+import React, { useCallback, useEffect, useMemo, useState } from 'react'
 import { Heading } from '@servicenow/react-components/Heading'
 import { Loader } from '@servicenow/react-components/Loader'
 import { Select, SelectSelectedItemSet } from '@servicenow/react-components/Select'
@@ -23,9 +23,11 @@ import {
     PositionUpdate,
     Selected,
     Tag,
+    TypesData,
     kindOfClass,
 } from './services/types'
 import { applyClick, idsOfKind } from './utils/selection'
+import { buildTypeIndex } from './utils/typeStyles'
 
 const PANE_ITEMS = [
     { id: 'both', label: 'Both views' },
@@ -38,6 +40,8 @@ export default function App() {
     const { route, navigate } = useRoute()
     const [selection, setSelection] = useState<Selected[]>([])
     const [tags, setTags] = useState<Tag[]>([])
+    const [typesData, setTypesData] = useState<TypesData | null>(null)
+    const [newLinkType, setNewLinkType] = useState('')
     const [confirmRequest, setConfirmRequest] = useState<ConfirmRequest | null>(null)
     const canvas = useViewport()
     const globalViewport = useGlobalViewport()
@@ -68,6 +72,18 @@ export default function App() {
     useEffect(() => {
         loadTags()
     }, [loadTags])
+
+    // Types and their styling change rarely: loaded once per page load.
+    useEffect(() => {
+        api.getTypes().then(setTypesData).catch(notifyError)
+    }, [notifyError])
+
+    const types = useMemo(() => buildTypeIndex(typesData), [typesData])
+
+    // Preselect the default link type once the types are known.
+    useEffect(() => {
+        if (!newLinkType && types.defaultLink) setNewLinkType(types.defaultLink)
+    }, [types.defaultLink, newLinkType])
 
     // Pick sensible defaults as soon as the layer list is known.
     useEffect(() => {
@@ -128,14 +144,14 @@ export default function App() {
 
     const handleCreateLink = useCallback(
         (a: string, b: string) => {
-            api.createLink(a, b)
+            api.createLink(a, b, newLinkType || undefined)
                 .then(link => {
                     notify(`Link "${link.name}" created.`, 'positive')
                     reloadBoth()
                 })
                 .catch(notifyError)
         },
-        [notify, notifyError, reloadBoth],
+        [newLinkType, notify, notifyError, reloadBoth],
     )
 
     const handleReassignLink = useCallback(
@@ -287,6 +303,7 @@ export default function App() {
                                 <GlobalView
                                     data={globalData}
                                     selection={selection}
+                                    types={types}
                                     viewport={globalViewport}
                                     onSelectNode={handleGlobalNodeClick}
                                     onJumpToStub={handleGlobalStub}
@@ -308,6 +325,9 @@ export default function App() {
                                 <LayerLinksToolbar
                                     layers={layers}
                                     layerId={route.layer}
+                                    linkTypes={types.linkList}
+                                    newLinkType={newLinkType}
+                                    onNewLinkTypeChange={setNewLinkType}
                                     selectedLinkCount={idsOfKind(selection, 'link').length}
                                     onLayerChange={layer => navigate({ layer })}
                                     onZoomIn={() => {
@@ -327,6 +347,7 @@ export default function App() {
                                 <LayerView
                                     data={layerData}
                                     selection={selection}
+                                    types={types}
                                     canvas={canvas}
                                     onSelectionChange={setSelection}
                                     onPersistPositions={handlePositions}

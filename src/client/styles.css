@@ -443,3 +443,107 @@ main {
     stroke: var(--mg-color-focus);
     stroke-width: 2.5;
 }
+
+/* ------------------------------------------------------------------ */
+/* Element types: one static class per choice value of the type tables */
+/* (see utils/typeStyles.ts). "standard" values have no rule and keep   */
+/* the base look of .mg-node / .mg-row / .mg-link.                       */
+/* ------------------------------------------------------------------ */
+
+:root {
+    --mg-pal-gray: 120, 128, 134;
+    --mg-pal-blue: 37, 99, 235;
+    --mg-pal-green: 22, 150, 70;
+    --mg-pal-red: 214, 40, 40;
+    --mg-pal-orange: 230, 110, 20;
+    --mg-pal-purple: 140, 70, 220;
+    --mg-pal-teal: 13, 148, 136;
+    --mg-pal-pink: 214, 50, 130;
+    --mg-pal-brown: 150, 100, 60;
+    --mg-fill-alpha: 0.18;
+}
+
+/* line / border color */
+.mg-sc--gray { stroke: rgb(var(--mg-pal-gray)); }
+.mg-sc--blue { stroke: rgb(var(--mg-pal-blue)); }
+.mg-sc--green { stroke: rgb(var(--mg-pal-green)); }
+.mg-sc--red { stroke: rgb(var(--mg-pal-red)); }
+.mg-sc--orange { stroke: rgb(var(--mg-pal-orange)); }
+.mg-sc--purple { stroke: rgb(var(--mg-pal-purple)); }
+.mg-sc--teal { stroke: rgb(var(--mg-pal-teal)); }
+.mg-sc--pink { stroke: rgb(var(--mg-pal-pink)); }
+.mg-sc--brown { stroke: rgb(var(--mg-pal-brown)); }
+.mg-sc--contrast { stroke: var(--mg-color-text); }
+
+/* line style */
+.mg-ss--dashed { stroke-dasharray: 6 4; }
+.mg-ss--dotted { stroke-dasharray: 1.5 3; stroke-linecap: round; }
+
+/* line width, per element kind */
+.mg-node.mg-sw--thin { stroke-width: 1; }
+.mg-node.mg-sw--medium { stroke-width: 2; }
+.mg-node.mg-sw--thick { stroke-width: 3; }
+.mg-row.mg-sw--thin { stroke-width: 0.5; }
+.mg-row.mg-sw--medium { stroke-width: 1.5; }
+.mg-row.mg-sw--thick { stroke-width: 2.5; }
+.mg-link.mg-sw--thin { stroke-width: 1.5; }
+.mg-link.mg-sw--medium { stroke-width: 2.5; }
+.mg-link.mg-sw--thick { stroke-width: 4; }
+
+/* fill (light tint, works on light and dark surfaces) */
+.mg-fill--none { fill: transparent; }
+.mg-fill--gray { fill: rgba(var(--mg-pal-gray), var(--mg-fill-alpha)); }
+.mg-fill--blue { fill: rgba(var(--mg-pal-blue), var(--mg-fill-alpha)); }
+.mg-fill--green { fill: rgba(var(--mg-pal-green), var(--mg-fill-alpha)); }
+.mg-fill--red { fill: rgba(var(--mg-pal-red), var(--mg-fill-alpha)); }
+.mg-fill--orange { fill: rgba(var(--mg-pal-orange), var(--mg-fill-alpha)); }
+.mg-fill--purple { fill: rgba(var(--mg-pal-purple), var(--mg-fill-alpha)); }
+.mg-fill--teal { fill: rgba(var(--mg-pal-teal), var(--mg-fill-alpha)); }
+.mg-fill--pink { fill: rgba(var(--mg-pal-pink), var(--mg-fill-alpha)); }
+.mg-fill--brown { fill: rgba(var(--mg-pal-brown), var(--mg-fill-alpha)); }
+.mg-fill--contrast { fill: var(--mg-color-text); }
+
+/* font color */
+.mg-tc--gray { fill: rgb(var(--mg-pal-gray)); }
+.mg-tc--blue { fill: rgb(var(--mg-pal-blue)); }
+.mg-tc--green { fill: rgb(var(--mg-pal-green)); }
+.mg-tc--red { fill: rgb(var(--mg-pal-red)); }
+.mg-tc--orange { fill: rgb(var(--mg-pal-orange)); }
+.mg-tc--purple { fill: rgb(var(--mg-pal-purple)); }
+.mg-tc--teal { fill: rgb(var(--mg-pal-teal)); }
+.mg-tc--pink { fill: rgb(var(--mg-pal-pink)); }
+.mg-tc--brown { fill: rgb(var(--mg-pal-brown)); }
+.mg-tc--contrast { fill: var(--mg-color-text); }
+
+/* font size and style */
+.mg-tsz--small { font-size: 0.625rem; }
+.mg-tsz--large { font-size: 0.9375rem; }
+.mg-tst--normal { font-weight: 400; font-style: normal; }
+.mg-tst--bold { font-weight: 700; font-style: normal; }
+.mg-tst--italic { font-weight: 400; font-style: italic; }
+.mg-tst--bold_italic { font-weight: 700; font-style: italic; }
+
+/* arrow markers of link types */
+.mg-mkc--standard { fill: var(--mg-color-text-muted); stroke: var(--mg-color-text-muted); }
+.mg-mkc--gray { fill: rgb(var(--mg-pal-gray)); stroke: rgb(var(--mg-pal-gray)); }
+.mg-mkc--blue { fill: rgb(var(--mg-pal-blue)); stroke: rgb(var(--mg-pal-blue)); }
+.mg-mkc--green { fill: rgb(var(--mg-pal-green)); stroke: rgb(var(--mg-pal-green)); }
+.mg-mkc--red { fill: rgb(var(--mg-pal-red)); stroke: rgb(var(--mg-pal-red)); }
+.mg-mkc--orange { fill: rgb(var(--mg-pal-orange)); stroke: rgb(var(--mg-pal-orange)); }
+.mg-mkc--purple { fill: rgb(var(--mg-pal-purple)); stroke: rgb(var(--mg-pal-purple)); }
+.mg-mkc--teal { fill: rgb(var(--mg-pal-teal)); stroke: rgb(var(--mg-pal-teal)); }
+.mg-mkc--pink { fill: rgb(var(--mg-pal-pink)); stroke: rgb(var(--mg-pal-pink)); }
+.mg-mkc--brown { fill: rgb(var(--mg-pal-brown)); stroke: rgb(var(--mg-pal-brown)); }
+.mg-mkc--contrast { fill: var(--mg-color-text); stroke: var(--mg-color-text); }
+.mg-mk--open { fill: none; stroke-width: 1.5; stroke-linejoin: round; }
+
+/* selection always wins over the type styling */
+.mg-node.mg-node--selected,
+.mg-row.mg-row--selected,
+.mg-link.mg-link--selected {
+    stroke: var(--mg-color-focus);
+    stroke-dasharray: none;
+}
+.mg-node.mg-node--selected { stroke-width: 2; }
+.mg-row.mg-row--selected { stroke-width: 1.5; fill: var(--mg-color-accent-soft); }
+.mg-link.mg-link--selected { stroke-width: 3; }

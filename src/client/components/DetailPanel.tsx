@@ -77,7 +77,7 @@ export default function DetailPanel(props: Props) {
 
         const fieldKeys = Object.keys(detail.fields || {})
         const items = [
-            { label: 'Type', value: TYPE_LABEL[detail.type] || detail.sys_class_name },
+            { label: 'Element', value: TYPE_LABEL[detail.type] || detail.sys_class_name },
             { label: 'Name', value: detail.name || '—' },
         ]
             .concat(

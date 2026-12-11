@@ -1,4 +1,4 @@
-import { ElementDetail, GlobalData, Layer, LayerData, PositionUpdate, Tag } from './types'
+import { ElementDetail, GlobalData, Layer, LayerData, PositionUpdate, Tag, TypesData } from './types'
 
 const BASE = '/api/x_2212197_mygraph/graph'
 
@@ -72,7 +72,10 @@ export const api = {
     savePositions: (positions: PositionUpdate[]) =>
         request<{ updated: number; errors: string[] }>('/nodes/positions', 'POST', { positions }),
 
-    createLink: (a: string, b: string) => request<{ sys_id: string; name: string }>('/links', 'POST', { a, b }),
+    createLink: (a: string, b: string, type?: string) =>
+        request<{ sys_id: string; name: string }>('/links', 'POST', type ? { a, b, type } : { a, b }),
+
+    getTypes: () => request<TypesData>('/types'),
 
     deleteLink: (sysId: string) => request<{ deleted: boolean }>(`/links/${encodeURIComponent(sysId)}`, 'DELETE'),
 

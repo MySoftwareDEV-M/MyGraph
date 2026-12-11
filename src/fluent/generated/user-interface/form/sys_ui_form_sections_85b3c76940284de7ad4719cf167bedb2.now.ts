@@ -22,6 +22,10 @@ Form({
                             field: 'b',
                             type: 'table_field',
                         },
+                        {
+                            field: 'type',
+                            type: 'table_field',
+                        },
                     ],
                 },
             ],
