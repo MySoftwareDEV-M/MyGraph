@@ -1,6 +1,22 @@
 import { Record } from '@servicenow/sdk/core'
 
-/* List modules for maintaining the element types (editors only). */
+/* Menu section "Types": list modules for maintaining the element types (editors only). */
+
+Record({
+    $id: Now.ID['mygraph-module-section-types'],
+    table: 'sys_app_module',
+    data: {
+        active: true,
+        application: 'f794f14b45cc44ff94f6172e190be44e',
+        title: 'Types',
+        link_type: 'SEPARATOR',
+        order: 400,
+        roles: ['x_2212197_mygraph.mygraph_editor'],
+        override_menu_roles: false,
+        uncancelable: false,
+        require_confirmation: false,
+    },
+})
 
 Record({
     $id: Now.ID['mygraph-module-node_type'],
@@ -12,7 +28,7 @@ Record({
         hint: 'Maintain node types and their styling',
         link_type: 'LIST',
         name: 'x_2212197_mygraph_node_type',
-        order: 200,
+        order: 410,
         roles: ['x_2212197_mygraph.mygraph_editor'],
         override_menu_roles: false,
         uncancelable: false,
@@ -30,7 +46,7 @@ Record({
         hint: 'Maintain node entry types and their styling',
         link_type: 'LIST',
         name: 'x_2212197_mygraph_entry_type',
-        order: 210,
+        order: 420,
         roles: ['x_2212197_mygraph.mygraph_editor'],
         override_menu_roles: false,
         uncancelable: false,
@@ -48,7 +64,7 @@ Record({
         hint: 'Maintain link types and their styling',
         link_type: 'LIST',
         name: 'x_2212197_mygraph_link_type',
-        order: 220,
+        order: 430,
         roles: ['x_2212197_mygraph.mygraph_editor'],
         override_menu_roles: false,
         uncancelable: false,

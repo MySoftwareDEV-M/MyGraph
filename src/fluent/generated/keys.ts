@@ -411,6 +411,10 @@ declare global {
                         id: '7024f14bd1bd41cc86160b869cb06368'
                         deleted: false
                     }
+                    'mygraph-module-entries': {
+                        table: 'sys_app_module'
+                        id: '15ce05d1abf04d7bb82599c352be46b8'
+                    }
                     'mygraph-module-entry_type': {
                         table: 'sys_app_module'
                         id: 'ce6ca20c6d8445419a370ec7e3144c66'
@@ -419,13 +423,29 @@ declare global {
                         table: 'sys_app_module'
                         id: 'b36922f1c26d4c08b691058901c22c6a'
                     }
+                    'mygraph-module-links': {
+                        table: 'sys_app_module'
+                        id: 'd09971b239df490fbfa9e65e57bbc8c5'
+                    }
                     'mygraph-module-node_type': {
                         table: 'sys_app_module'
                         id: '98fd727cae604d1a8cca8ccd63feda4a'
                     }
+                    'mygraph-module-nodes': {
+                        table: 'sys_app_module'
+                        id: '6bfc87cf5fa94752840f68faa793bdff'
+                    }
                     'mygraph-module-project': {
                         table: 'sys_app_module'
                         id: '0964eded4d2749aa85643d016fdd1eb6'
+                    }
+                    'mygraph-module-section-elements': {
+                        table: 'sys_app_module'
+                        id: '9f06569b98984d9ea36031d1cf6b9a7e'
+                    }
+                    'mygraph-module-section-types': {
+                        table: 'sys_app_module'
+                        id: '36e0d70437a2438a803026f4fbbc406a'
                     }
                     'mygraph-project-related-list-detail-fields': {
                         table: 'sys_ui_related_list_entry'

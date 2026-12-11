@@ -43,6 +43,6 @@ ClientScript({
     type: 'onLoad',
     uiType: 'all',
     active: true,
-    description: 'Element table is mandatory; Table only mirrors its name and is read-only.',
+    description: 'Element table is mandatory; Table only mirrors its name and is hidden.',
     script: Now.include('./detail-field-load.client.js'),
 })
