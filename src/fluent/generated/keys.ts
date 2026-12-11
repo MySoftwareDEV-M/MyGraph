@@ -132,6 +132,7 @@ declare global {
                     '92d8c2b1e5e6417f82ed11b352dda26b': {
                         table: 'sys_ws_operation'
                         id: '92d8c2b1e5e6417f82ed11b352dda26b'
+                        deleted: true
                     }
                     '959fa9088035465daaa1c7877e0215a2': {
                         table: 'sys_security_acl'
@@ -237,6 +238,22 @@ declare global {
                         table: 'sys_ws_operation'
                         id: 'fcd6c20d2a384dafa8883b89a3e4e000'
                     }
+                    'mygraph-acl-detail_field-create': {
+                        table: 'sys_security_acl'
+                        id: 'f47605f9925947b4a806f720b35827ea'
+                    }
+                    'mygraph-acl-detail_field-delete': {
+                        table: 'sys_security_acl'
+                        id: '000ffe237e124916b842f5ce27d54549'
+                    }
+                    'mygraph-acl-detail_field-read': {
+                        table: 'sys_security_acl'
+                        id: '6d4b1ed22dc5455f857171c6711e3e53'
+                    }
+                    'mygraph-acl-detail_field-write': {
+                        table: 'sys_security_acl'
+                        id: 'e161f5bcb3844fdaa465d81bbfd9af2d'
+                    }
                     'mygraph-acl-element_type-create': {
                         table: 'sys_security_acl'
                         id: '191e6146fdc647258d163ee852f37664'
@@ -301,6 +318,54 @@ declare global {
                         table: 'sys_security_acl'
                         id: '3c2397951d744df1be362b2f9f944bb3'
                     }
+                    'mygraph-acl-project_collapsed-create': {
+                        table: 'sys_security_acl'
+                        id: '80c7f5c359584c4dbf36d9185f976172'
+                    }
+                    'mygraph-acl-project_collapsed-delete': {
+                        table: 'sys_security_acl'
+                        id: 'e811ecbeee8f484e90e5689e45da8152'
+                    }
+                    'mygraph-acl-project_collapsed-read': {
+                        table: 'sys_security_acl'
+                        id: 'deaf971e99f54825827ab7beddb9e97c'
+                    }
+                    'mygraph-acl-project_collapsed-write': {
+                        table: 'sys_security_acl'
+                        id: '0b2742f6eeab4d8fbd2c823ca91d1a4f'
+                    }
+                    'mygraph-acl-project_position-create': {
+                        table: 'sys_security_acl'
+                        id: '9c923598f44c4e43ab7d6dd43f22cc88'
+                    }
+                    'mygraph-acl-project_position-delete': {
+                        table: 'sys_security_acl'
+                        id: '924201c8c9a140bab58c2623a6f362ec'
+                    }
+                    'mygraph-acl-project_position-read': {
+                        table: 'sys_security_acl'
+                        id: '0ff5075644c844d289ef2d68291a357c'
+                    }
+                    'mygraph-acl-project_position-write': {
+                        table: 'sys_security_acl'
+                        id: 'c26e946a5c2f4c48b2cdf156ce5fee5a'
+                    }
+                    'mygraph-acl-project-create': {
+                        table: 'sys_security_acl'
+                        id: '25d00c0aabc94079a3d11fdffe02146a'
+                    }
+                    'mygraph-acl-project-delete': {
+                        table: 'sys_security_acl'
+                        id: 'a8c2dbcf3a9c4287b113f07f0e74c55c'
+                    }
+                    'mygraph-acl-project-read': {
+                        table: 'sys_security_acl'
+                        id: '717a252d9200449eb07337fd1cca8183'
+                    }
+                    'mygraph-acl-project-write': {
+                        table: 'sys_security_acl'
+                        id: '8dcc053b36d44649b12c4e3ae58529f8'
+                    }
                     'mygraph-br-default-type-entry': {
                         table: 'sys_script'
                         id: 'aa35bc71fa5f4564b4e480cdd31d6ffc'
@@ -312,6 +377,10 @@ declare global {
                     'mygraph-br-default-type-node': {
                         table: 'sys_script'
                         id: 'aec8d4856d8742ad8aee78c8435010ab'
+                    }
+                    'mygraph-br-detail-field-check': {
+                        table: 'sys_script'
+                        id: '8e86941c351c4a85926f1ba059e171c9'
                     }
                     'mygraph-br-entry-children-detach': {
                         table: 'sys_script'
@@ -345,9 +414,41 @@ declare global {
                         table: 'sys_app_module'
                         id: '98fd727cae604d1a8cca8ccd63feda4a'
                     }
+                    'mygraph-module-project': {
+                        table: 'sys_app_module'
+                        id: '0964eded4d2749aa85643d016fdd1eb6'
+                    }
+                    'mygraph-project-related-list-detail-fields': {
+                        table: 'sys_ui_related_list_entry'
+                        id: '38df88bb97254fca951d9f7f7cc73dd6'
+                    }
+                    'mygraph-project-related-lists': {
+                        table: 'sys_ui_related_list'
+                        id: 'd85abe19151044f7a83b6b9a0435e5cb'
+                    }
+                    'mygraph-projects-script-include': {
+                        table: 'sys_script_include'
+                        id: 'df1f93f2412a44d9be05e9a2aed7d2f5'
+                    }
                     'mygraph-route-get-types': {
                         table: 'sys_ws_operation'
                         id: 'bd0e63b082b240b39bfd0eaa3f11d9bf'
+                    }
+                    'mygraph-route-projects-create': {
+                        table: 'sys_ws_operation'
+                        id: '0d8d675072574639bd506851ad152cf0'
+                    }
+                    'mygraph-route-projects-get': {
+                        table: 'sys_ws_operation'
+                        id: 'b52c5afbcc5d450ba13847ca3ddc3c32'
+                    }
+                    'mygraph-route-projects-list': {
+                        table: 'sys_ws_operation'
+                        id: '9f8d0a68936c45bdab7d24dfc7c9642d'
+                    }
+                    'mygraph-route-projects-save': {
+                        table: 'sys_ws_operation'
+                        id: '898d8c47e2e042b6ad3e7da333d68cf0'
                     }
                     'mygraph-types-script-include': {
                         table: 'sys_script_include'
@@ -397,12 +498,28 @@ declare global {
                         }
                     },
                     {
+                        table: 'sys_index'
+                        id: '014d30291e9f44f8adc30e26a0f608ad'
+                        key: {
+                            logical_table_name: 'x_2212197_mygraph_project_position'
+                            col_name_string: 'project,node'
+                        }
+                    },
+                    {
                         table: 'sys_documentation'
                         id: '019eb35f8eb84d6ead902005cdb1314c'
                         key: {
                             name: 'x_2212197_mygraph_element_type'
                             element: 'stroke_width'
                             language: 'en'
+                        }
+                    },
+                    {
+                        table: 'sys_dictionary'
+                        id: '0242b129967f4f4b84dfef57dc0ac4c0'
+                        key: {
+                            name: 'x_2212197_mygraph_project_position'
+                            element: 'project'
                         }
                     },
                     {
@@ -434,6 +551,76 @@ declare global {
                                     name: 'x_2212197_mygraph.mygraph_user'
                                 }
                             }
+                        }
+                    },
+                    {
+                        table: 'sys_ui_form_section'
+                        id: '056163e76fff458fbbb05c5b634adb3e'
+                        key: {
+                            sys_ui_form: {
+                                id: 'fb0a22d9d05f488bae9fc7d4a33f4aef'
+                                key: {
+                                    name: 'x_2212197_mygraph_project'
+                                    view: {
+                                        id: 'Default view'
+                                        key: {
+                                            name: 'NULL'
+                                        }
+                                    }
+                                    sys_domain: 'global'
+                                }
+                            }
+                            sys_ui_section: {
+                                id: 'ce5dce0c4dcf4dd0b019cf3412c6adf9'
+                                key: {
+                                    name: 'x_2212197_mygraph_project'
+                                    caption: 'Project'
+                                    view: {
+                                        id: 'Default view'
+                                        key: {
+                                            name: 'NULL'
+                                        }
+                                    }
+                                    sys_domain: 'global'
+                                }
+                            }
+                        }
+                    },
+                    {
+                        table: 'sys_documentation'
+                        id: '05f7cac56b1d481d964714f4eb1aaf42'
+                        key: {
+                            name: 'x_2212197_mygraph_project'
+                            element: 'name'
+                            language: 'en'
+                        }
+                    },
+                    {
+                        table: 'sys_security_acl_role'
+                        id: '07bf56a572724869b1b896676181378a'
+                        key: {
+                            sys_security_acl: '0ff5075644c844d289ef2d68291a357c'
+                            sys_user_role: {
+                                id: '18b55f008e8c4803af1b8535a708806d'
+                                key: {
+                                    name: 'x_2212197_mygraph.mygraph_user'
+                                }
+                            }
+                        }
+                    },
+                    {
+                        table: 'sys_ui_section'
+                        id: '07c27a10567e461495b805d6f3e62632'
+                        key: {
+                            name: 'x_2212197_mygraph_detail_field'
+                            caption: 'Detail Field'
+                            view: {
+                                id: 'Default view'
+                                key: {
+                                    name: 'NULL'
+                                }
+                            }
+                            sys_domain: 'global'
                         }
                     },
                     {
@@ -520,6 +707,19 @@ declare global {
                         }
                     },
                     {
+                        table: 'sys_security_acl_role'
+                        id: '0b0d255974b7405daa26cbf7baa071b2'
+                        key: {
+                            sys_security_acl: '80c7f5c359584c4dbf36d9185f976172'
+                            sys_user_role: {
+                                id: '3137af4999894b55b4420122b49ad51b'
+                                key: {
+                                    name: 'x_2212197_mygraph.mygraph_editor'
+                                }
+                            }
+                        }
+                    },
+                    {
                         table: 'sys_choice'
                         id: '0b77050b5e914a978df8d0a2e3745e93'
                         key: {
@@ -572,6 +772,7 @@ declare global {
                     {
                         table: 'sys_ui_list_element'
                         id: '0c32ea96c38dd7101e5e71edd40131cb'
+                        deleted: true
                         key: {
                             list_id: {
                                 id: '0c32ea96c38dd7101e5e71edd40131c9'
@@ -702,6 +903,28 @@ declare global {
                         }
                     },
                     {
+                        table: 'sys_security_acl_role'
+                        id: '128d0343b0894199815b97bfcc898204'
+                        key: {
+                            sys_security_acl: '9c923598f44c4e43ab7d6dd43f22cc88'
+                            sys_user_role: {
+                                id: '3137af4999894b55b4420122b49ad51b'
+                                key: {
+                                    name: 'x_2212197_mygraph.mygraph_editor'
+                                }
+                            }
+                        }
+                    },
+                    {
+                        table: 'sys_documentation'
+                        id: '1342c03584244484b33358cea621c3cf'
+                        key: {
+                            name: 'x_2212197_mygraph_detail_field'
+                            element: 'link_type'
+                            language: 'en'
+                        }
+                    },
+                    {
                         table: 'sys_ui_list_element'
                         id: '13522e96c38dd7101e5e71edd4013136'
                         key: {
@@ -829,6 +1052,7 @@ declare global {
                     {
                         table: 'sys_documentation'
                         id: '1679f52c5665489db6eeb89719f00b03'
+                        deleted: true
                         key: {
                             name: 'x_2212197_mygraph_node'
                             element: 'pos_y'
@@ -841,6 +1065,29 @@ declare global {
                         key: {
                             name: 'x_2212197_mygraph_tag'
                             element: 'name'
+                        }
+                    },
+                    {
+                        table: 'sys_ui_list_element'
+                        id: '170baa8aae874bd28b03bac7ef8884af'
+                        key: {
+                            list_id: {
+                                id: '4c505ae48b824b938ce12a08aac049c5'
+                                key: {
+                                    name: 'x_2212197_mygraph_detail_field'
+                                    view: {
+                                        id: 'Default view'
+                                        key: {
+                                            name: 'NULL'
+                                        }
+                                    }
+                                    sys_domain: 'global'
+                                    element: 'NULL'
+                                    relationship: 'NULL'
+                                    parent: 'NULL'
+                                }
+                            }
+                            element: 'node_type'
                         }
                     },
                     {
@@ -897,6 +1144,7 @@ declare global {
                     {
                         table: 'sys_ui_element'
                         id: '176edf91444b4850a00a8361bc681d38'
+                        deleted: true
                         key: {
                             sys_ui_section: {
                                 id: 'd3e48a465f3242768187346105d08f79'
@@ -1095,6 +1343,14 @@ declare global {
                         }
                     },
                     {
+                        table: 'sys_dictionary'
+                        id: '1d2781f997bd4ae59175a38c880ffd58'
+                        key: {
+                            name: 'x_2212197_mygraph_project'
+                            element: 'config'
+                        }
+                    },
+                    {
                         table: 'sys_choice'
                         id: '1d2dbad65eb7407586e3d4610cda5f64'
                         key: {
@@ -1103,6 +1359,29 @@ declare global {
                             value: 'standard'
                             language: 'en'
                             dependent_value: 'NULL'
+                        }
+                    },
+                    {
+                        table: 'sys_ui_list_element'
+                        id: '1d5c7399332d4d6e84472b94168e958c'
+                        key: {
+                            list_id: {
+                                id: '4c505ae48b824b938ce12a08aac049c5'
+                                key: {
+                                    name: 'x_2212197_mygraph_detail_field'
+                                    view: {
+                                        id: 'Default view'
+                                        key: {
+                                            name: 'NULL'
+                                        }
+                                    }
+                                    sys_domain: 'global'
+                                    element: 'NULL'
+                                    relationship: 'NULL'
+                                    parent: 'NULL'
+                                }
+                            }
+                            element: 'table'
                         }
                     },
                     {
@@ -1136,6 +1415,14 @@ declare global {
                                     sys_domain: 'global'
                                 }
                             }
+                        }
+                    },
+                    {
+                        table: 'sys_dictionary'
+                        id: '1e0a0f99c0834cfc9932b1dce2915f9a'
+                        key: {
+                            name: 'x_2212197_mygraph_detail_field'
+                            element: 'node_type'
                         }
                     },
                     {
@@ -1198,6 +1485,39 @@ declare global {
                         }
                     },
                     {
+                        table: 'sys_ui_form_section'
+                        id: '1f907ca707254138b6c2c1cd7fd8cbb9'
+                        key: {
+                            sys_ui_form: {
+                                id: '55221bd847b4445aae910dd6d3ae5c04'
+                                key: {
+                                    name: 'x_2212197_mygraph_detail_field'
+                                    view: {
+                                        id: 'Default view'
+                                        key: {
+                                            name: 'NULL'
+                                        }
+                                    }
+                                    sys_domain: 'global'
+                                }
+                            }
+                            sys_ui_section: {
+                                id: '07c27a10567e461495b805d6f3e62632'
+                                key: {
+                                    name: 'x_2212197_mygraph_detail_field'
+                                    caption: 'Detail Field'
+                                    view: {
+                                        id: 'Default view'
+                                        key: {
+                                            name: 'NULL'
+                                        }
+                                    }
+                                    sys_domain: 'global'
+                                }
+                            }
+                        }
+                    },
+                    {
                         table: 'sys_choice'
                         id: '1fcdd545d1cf452a8ac6d48bf5ef9e59'
                         key: {
@@ -1222,6 +1542,15 @@ declare global {
                         }
                     },
                     {
+                        table: 'sys_documentation'
+                        id: '20ce6cfb47bb457db0997145a5fa65c0'
+                        key: {
+                            name: 'x_2212197_mygraph_detail_field'
+                            element: 'project'
+                            language: 'en'
+                        }
+                    },
+                    {
                         table: 'ua_table_licensing_config'
                         id: '244a9696c34dd7101e5e71edd40131cb'
                         key: {
@@ -1242,6 +1571,19 @@ declare global {
                         id: '26d1e34dc6914099ab11620eeb54eaa0'
                         key: {
                             name: 'x_2212197_mygraph_node'
+                        }
+                    },
+                    {
+                        table: 'sys_security_acl_role'
+                        id: '26d6c073a51e472dadd6418a9a5adda2'
+                        key: {
+                            sys_security_acl: '6d4b1ed22dc5455f857171c6711e3e53'
+                            sys_user_role: {
+                                id: '18b55f008e8c4803af1b8535a708806d'
+                                key: {
+                                    name: 'x_2212197_mygraph.mygraph_user'
+                                }
+                            }
                         }
                     },
                     {
@@ -1302,6 +1644,28 @@ declare global {
                         }
                     },
                     {
+                        table: 'sys_ui_element'
+                        id: '27c5083fda6d410b8460eb18abe4ffc5'
+                        key: {
+                            sys_ui_section: {
+                                id: '07c27a10567e461495b805d6f3e62632'
+                                key: {
+                                    name: 'x_2212197_mygraph_detail_field'
+                                    caption: 'Detail Field'
+                                    view: {
+                                        id: 'Default view'
+                                        key: {
+                                            name: 'NULL'
+                                        }
+                                    }
+                                    sys_domain: 'global'
+                                }
+                            }
+                            element: 'table'
+                            position: '2'
+                        }
+                    },
+                    {
                         table: 'sys_documentation'
                         id: '2808c669ffff4cc381fb7d8392dde958'
                         key: {
@@ -1351,6 +1715,29 @@ declare global {
                             }
                             element: 'a'
                             position: '1'
+                        }
+                    },
+                    {
+                        table: 'sys_ui_list_element'
+                        id: '2969ed1413274da69d3de2b13b2783ff'
+                        key: {
+                            list_id: {
+                                id: '4c505ae48b824b938ce12a08aac049c5'
+                                key: {
+                                    name: 'x_2212197_mygraph_detail_field'
+                                    view: {
+                                        id: 'Default view'
+                                        key: {
+                                            name: 'NULL'
+                                        }
+                                    }
+                                    sys_domain: 'global'
+                                    element: 'NULL'
+                                    relationship: 'NULL'
+                                    parent: 'NULL'
+                                }
+                            }
+                            element: 'entry_type'
                         }
                     },
                     {
@@ -1409,6 +1796,15 @@ declare global {
                         }
                     },
                     {
+                        table: 'sys_documentation'
+                        id: '2c35f3f072e347d6970d5b75385d17ae'
+                        key: {
+                            name: 'x_2212197_mygraph_project_collapsed'
+                            element: 'entry'
+                            language: 'en'
+                        }
+                    },
+                    {
                         table: 'sys_ui_element'
                         id: '2cbda9769b104f598dcc5741263f9cce'
                         key: {
@@ -1463,6 +1859,41 @@ declare global {
                             }
                             element: '.end_split'
                             position: '13'
+                        }
+                    },
+                    {
+                        table: 'sys_ui_element'
+                        id: '2e17dc14b82944b5b5101cdd235deacd'
+                        key: {
+                            sys_ui_section: {
+                                id: '07c27a10567e461495b805d6f3e62632'
+                                key: {
+                                    name: 'x_2212197_mygraph_detail_field'
+                                    caption: 'Detail Field'
+                                    view: {
+                                        id: 'Default view'
+                                        key: {
+                                            name: 'NULL'
+                                        }
+                                    }
+                                    sys_domain: 'global'
+                                }
+                            }
+                            element: 'project'
+                            position: '1'
+                        }
+                    },
+                    {
+                        table: 'sys_security_acl_role'
+                        id: '2ed48af8157a4513ad91bce23b1ecafc'
+                        key: {
+                            sys_security_acl: '924201c8c9a140bab58c2623a6f362ec'
+                            sys_user_role: {
+                                id: '3137af4999894b55b4420122b49ad51b'
+                                key: {
+                                    name: 'x_2212197_mygraph.mygraph_editor'
+                                }
+                            }
                         }
                     },
                     {
@@ -1668,6 +2099,7 @@ declare global {
                     {
                         table: 'sys_ui_element'
                         id: '34ac381b304a4fd5a2ec9af83d5d2495'
+                        deleted: true
                         key: {
                             sys_ui_section: {
                                 id: 'd3e48a465f3242768187346105d08f79'
@@ -1707,6 +2139,14 @@ declare global {
                                     name: 'x_2212197_mygraph.mygraph_editor'
                                 }
                             }
+                        }
+                    },
+                    {
+                        table: 'sys_index'
+                        id: '37558b6d6f5742619d46eec2da4b5291'
+                        key: {
+                            logical_table_name: 'x_2212197_mygraph_detail_field'
+                            col_name_string: 'project'
                         }
                     },
                     {
@@ -1767,6 +2207,28 @@ declare global {
                         key: {
                             logical_table_name: 'x_2212197_mygraph_element_tag'
                             col_name_string: 'tag'
+                        }
+                    },
+                    {
+                        table: 'sys_ui_element'
+                        id: '3d93cb734b8e4aa3a74770dbc5f98d33'
+                        key: {
+                            sys_ui_section: {
+                                id: 'd3e48a465f3242768187346105d08f79'
+                                key: {
+                                    name: 'x_2212197_mygraph_node'
+                                    caption: 'Node'
+                                    view: {
+                                        id: 'Default view'
+                                        key: {
+                                            name: 'NULL'
+                                        }
+                                    }
+                                    sys_domain: 'global'
+                                }
+                            }
+                            element: 'type'
+                            position: '2'
                         }
                     },
                     {
@@ -1881,6 +2343,13 @@ declare global {
                         }
                     },
                     {
+                        table: 'sys_db_object'
+                        id: '40d6d3b826da4cd98eca88f5e82d7abc'
+                        key: {
+                            name: 'x_2212197_mygraph_project_position'
+                        }
+                    },
+                    {
                         table: 'sys_ui_element'
                         id: '4138c4aac2264cbfb8a333aaab4b03b7'
                         key: {
@@ -1989,6 +2458,15 @@ declare global {
                         }
                     },
                     {
+                        table: 'sys_documentation'
+                        id: '4318896a2835410485d7d47eb6744974'
+                        key: {
+                            name: 'x_2212197_mygraph_detail_field'
+                            element: 'NULL'
+                            language: 'en'
+                        }
+                    },
+                    {
                         table: 'sys_ui_form'
                         id: '44e0193e11a04477b23821af89d3e4f4'
                         key: {
@@ -2000,6 +2478,29 @@ declare global {
                                 }
                             }
                             sys_domain: 'global'
+                        }
+                    },
+                    {
+                        table: 'sys_ui_list_element'
+                        id: '451a714e90144261bfb4272025121f06'
+                        key: {
+                            list_id: {
+                                id: '4c505ae48b824b938ce12a08aac049c5'
+                                key: {
+                                    name: 'x_2212197_mygraph_detail_field'
+                                    view: {
+                                        id: 'Default view'
+                                        key: {
+                                            name: 'NULL'
+                                        }
+                                    }
+                                    sys_domain: 'global'
+                                    element: 'NULL'
+                                    relationship: 'NULL'
+                                    parent: 'NULL'
+                                }
+                            }
+                            element: 'label'
                         }
                     },
                     {
@@ -2054,6 +2555,7 @@ declare global {
                     {
                         table: 'sys_documentation'
                         id: '4781add1677048889b39165a4bd2ae4f'
+                        deleted: true
                         key: {
                             name: 'x_2212197_mygraph_node'
                             element: 'pos_x'
@@ -2073,6 +2575,14 @@ declare global {
                         key: {
                             name: 'x_2212197_mygraph_element_type'
                             element: 'stroke_style'
+                        }
+                    },
+                    {
+                        table: 'sys_dictionary'
+                        id: '4843b63fe2f14b288b2fe85a0dce08b3'
+                        key: {
+                            name: 'x_2212197_mygraph_detail_field'
+                            element: 'label'
                         }
                     },
                     {
@@ -2099,6 +2609,14 @@ declare global {
                         }
                     },
                     {
+                        table: 'sys_dictionary'
+                        id: '48d23f8a1e4943c9a26c366ae2a84b82'
+                        key: {
+                            name: 'x_2212197_mygraph_detail_field'
+                            element: 'field'
+                        }
+                    },
+                    {
                         table: 'sys_choice'
                         id: '48fc0e41df0b4c19ac78173f9494cea9'
                         key: {
@@ -2110,6 +2628,28 @@ declare global {
                         }
                     },
                     {
+                        table: 'sys_ui_element'
+                        id: '4976420410284b06b674012f29baa3e0'
+                        key: {
+                            sys_ui_section: {
+                                id: '07c27a10567e461495b805d6f3e62632'
+                                key: {
+                                    name: 'x_2212197_mygraph_detail_field'
+                                    caption: 'Detail Field'
+                                    view: {
+                                        id: 'Default view'
+                                        key: {
+                                            name: 'NULL'
+                                        }
+                                    }
+                                    sys_domain: 'global'
+                                }
+                            }
+                            element: 'entry_type'
+                            position: '8'
+                        }
+                    },
+                    {
                         table: 'sys_choice'
                         id: '49a98756bbd643ca9164d37536de541d'
                         key: {
@@ -2118,6 +2658,28 @@ declare global {
                             value: 'solid'
                             language: 'en'
                             dependent_value: 'NULL'
+                        }
+                    },
+                    {
+                        table: 'sys_ui_element'
+                        id: '4a7abda3ebb140dabe318ca44a3c8c64'
+                        key: {
+                            sys_ui_section: {
+                                id: '07c27a10567e461495b805d6f3e62632'
+                                key: {
+                                    name: 'x_2212197_mygraph_detail_field'
+                                    caption: 'Detail Field'
+                                    view: {
+                                        id: 'Default view'
+                                        key: {
+                                            name: 'NULL'
+                                        }
+                                    }
+                                    sys_domain: 'global'
+                                }
+                            }
+                            element: 'order'
+                            position: '5'
                         }
                     },
                     {
@@ -2152,6 +2714,15 @@ declare global {
                         }
                     },
                     {
+                        table: 'sys_documentation'
+                        id: '4bb208233e9247df8e416a69f3ca74e7'
+                        key: {
+                            name: 'x_2212197_mygraph_detail_field'
+                            element: 'table'
+                            language: 'en'
+                        }
+                    },
+                    {
                         table: 'sys_ui_element'
                         id: '4c3b77c3add9412d9e4f821c38cff888'
                         key: {
@@ -2174,6 +2745,36 @@ declare global {
                         }
                     },
                     {
+                        table: 'sys_ui_list'
+                        id: '4c505ae48b824b938ce12a08aac049c5'
+                        key: {
+                            name: 'x_2212197_mygraph_detail_field'
+                            view: {
+                                id: 'Default view'
+                                key: {
+                                    name: 'NULL'
+                                }
+                            }
+                            sys_domain: 'global'
+                            element: 'NULL'
+                            relationship: 'NULL'
+                            parent: 'NULL'
+                        }
+                    },
+                    {
+                        table: 'sys_security_acl_role'
+                        id: '4c6ac2e19d9a41d9a87f66ca4bdbcc25'
+                        key: {
+                            sys_security_acl: 'e811ecbeee8f484e90e5689e45da8152'
+                            sys_user_role: {
+                                id: '3137af4999894b55b4420122b49ad51b'
+                                key: {
+                                    name: 'x_2212197_mygraph.mygraph_editor'
+                                }
+                            }
+                        }
+                    },
+                    {
                         table: 'sys_ui_element'
                         id: '4d1fb6f1e2d3480bab8d671499cfd449'
                         key: {
@@ -2188,6 +2789,13 @@ declare global {
                             }
                             element: 'node'
                             position: '1'
+                        }
+                    },
+                    {
+                        table: 'ua_table_licensing_config'
+                        id: '4d365c5c46e24ebb8971f8a63341e5dc'
+                        key: {
+                            name: 'x_2212197_mygraph_project'
                         }
                     },
                     {
@@ -2234,6 +2842,13 @@ declare global {
                                 }
                             }
                             sys_domain: 'global'
+                        }
+                    },
+                    {
+                        table: 'sys_db_object'
+                        id: '521a947819c046f0a9fa491cfdb66842'
+                        key: {
+                            name: 'x_2212197_mygraph_project_collapsed'
                         }
                     },
                     {
@@ -2299,6 +2914,33 @@ declare global {
                         id: '54d869f2ac2d489a9d6f8933d22a6914'
                         key: {
                             sys_security_acl: '5917535debe4434a9ba985f351dbec63'
+                            sys_user_role: {
+                                id: '3137af4999894b55b4420122b49ad51b'
+                                key: {
+                                    name: 'x_2212197_mygraph.mygraph_editor'
+                                }
+                            }
+                        }
+                    },
+                    {
+                        table: 'sys_ui_form'
+                        id: '55221bd847b4445aae910dd6d3ae5c04'
+                        key: {
+                            name: 'x_2212197_mygraph_detail_field'
+                            view: {
+                                id: 'Default view'
+                                key: {
+                                    name: 'NULL'
+                                }
+                            }
+                            sys_domain: 'global'
+                        }
+                    },
+                    {
+                        table: 'sys_security_acl_role'
+                        id: '558184328313464d82e80981f48c2713'
+                        key: {
+                            sys_security_acl: 'c26e946a5c2f4c48b2cdf156ce5fee5a'
                             sys_user_role: {
                                 id: '3137af4999894b55b4420122b49ad51b'
                                 key: {
@@ -2475,6 +3117,19 @@ declare global {
                         }
                     },
                     {
+                        table: 'sys_security_acl_role'
+                        id: '5cf690943cfd4c5a82ea0fcade0a09db'
+                        key: {
+                            sys_security_acl: 'f47605f9925947b4a806f720b35827ea'
+                            sys_user_role: {
+                                id: '3137af4999894b55b4420122b49ad51b'
+                                key: {
+                                    name: 'x_2212197_mygraph.mygraph_editor'
+                                }
+                            }
+                        }
+                    },
+                    {
                         table: 'sys_index'
                         id: '5d7cd29908a24ed7ab0187c6bacb23f7'
                         key: {
@@ -2491,8 +3146,32 @@ declare global {
                         }
                     },
                     {
+                        table: 'sys_ui_list_element'
+                        id: '5e197e8974b24adc92bb06545d9c3a49'
+                        key: {
+                            list_id: {
+                                id: '0c32ea96c38dd7101e5e71edd40131c9'
+                                key: {
+                                    name: 'x_2212197_mygraph_node'
+                                    view: {
+                                        id: 'Default view'
+                                        key: {
+                                            name: 'NULL'
+                                        }
+                                    }
+                                    sys_domain: 'global'
+                                    element: 'NULL'
+                                    relationship: 'NULL'
+                                    parent: 'NULL'
+                                }
+                            }
+                            element: 'type'
+                        }
+                    },
+                    {
                         table: 'sys_dictionary'
                         id: '608f0bad54d64b39953798886ec74130'
+                        deleted: true
                         key: {
                             name: 'x_2212197_mygraph_node'
                             element: 'pos_y'
@@ -2534,6 +3213,7 @@ declare global {
                     {
                         table: 'sys_ui_element'
                         id: '61610dee4ae64e2e87de6e79843e741f'
+                        deleted: true
                         key: {
                             sys_ui_section: {
                                 id: 'd3e48a465f3242768187346105d08f79'
@@ -2560,6 +3240,19 @@ declare global {
                             name: 'x_2212197_mygraph_node_entry'
                             element: 'parent'
                             language: 'en'
+                        }
+                    },
+                    {
+                        table: 'sys_security_acl_role'
+                        id: '620fac145d66401e9ea000062598af5d'
+                        key: {
+                            sys_security_acl: '717a252d9200449eb07337fd1cca8183'
+                            sys_user_role: {
+                                id: '18b55f008e8c4803af1b8535a708806d'
+                                key: {
+                                    name: 'x_2212197_mygraph.mygraph_user'
+                                }
+                            }
                         }
                     },
                     {
@@ -2592,6 +3285,23 @@ declare global {
                                     name: 'x_2212197_mygraph.mygraph_user'
                                 }
                             }
+                        }
+                    },
+                    {
+                        table: 'sys_ui_list'
+                        id: '63944363c2fa4e6fb7c83a3b4e286e4d'
+                        key: {
+                            name: 'x_2212197_mygraph_project'
+                            view: {
+                                id: 'Default view'
+                                key: {
+                                    name: 'NULL'
+                                }
+                            }
+                            sys_domain: 'global'
+                            element: 'NULL'
+                            relationship: 'NULL'
+                            parent: 'NULL'
                         }
                     },
                     {
@@ -2657,6 +3367,7 @@ declare global {
                     {
                         table: 'sys_ui_element'
                         id: '6a14cdae9a2045b38a814c0dddcc70f7'
+                        deleted: true
                         key: {
                             sys_ui_section: {
                                 id: 'd3e48a465f3242768187346105d08f79'
@@ -2687,6 +3398,14 @@ declare global {
                                     name: 'x_2212197_mygraph.mygraph_editor'
                                 }
                             }
+                        }
+                    },
+                    {
+                        table: 'sys_dictionary'
+                        id: '6b61bcd2b07543d0a4354fd9dfbf8e38'
+                        key: {
+                            name: 'x_2212197_mygraph_detail_field'
+                            element: 'order'
                         }
                     },
                     {
@@ -2758,6 +3477,28 @@ declare global {
                         }
                     },
                     {
+                        table: 'sys_documentation'
+                        id: '6f2edad948824efb839f95222a41bd7b'
+                        key: {
+                            name: 'x_2212197_mygraph_project_collapsed'
+                            element: 'project'
+                            language: 'en'
+                        }
+                    },
+                    {
+                        table: 'sys_security_acl_role'
+                        id: '6f9de2b0feb549b28d07c5a6727a8f22'
+                        key: {
+                            sys_security_acl: 'deaf971e99f54825827ab7beddb9e97c'
+                            sys_user_role: {
+                                id: '18b55f008e8c4803af1b8535a708806d'
+                                key: {
+                                    name: 'x_2212197_mygraph.mygraph_user'
+                                }
+                            }
+                        }
+                    },
+                    {
                         table: 'sys_ui_form_section'
                         id: '702a4b2ba0fe4630a8590601c6ec812c'
                         key: {
@@ -2816,6 +3557,21 @@ declare global {
                         }
                     },
                     {
+                        table: 'sys_dictionary'
+                        id: '724f5f95d74746c9baa67e5eca501c38'
+                        key: {
+                            name: 'x_2212197_mygraph_project'
+                            element: 'description'
+                        }
+                    },
+                    {
+                        table: 'ua_table_licensing_config'
+                        id: '7251c7affdbf449d9c2ead55d9c5e1f9'
+                        key: {
+                            name: 'x_2212197_mygraph_detail_field'
+                        }
+                    },
+                    {
                         table: 'sys_choice'
                         id: '7291a54c97264a3798357c2f4cfd93ba'
                         key: {
@@ -2824,6 +3580,19 @@ declare global {
                             value: 'thick'
                             language: 'en'
                             dependent_value: 'NULL'
+                        }
+                    },
+                    {
+                        table: 'sys_security_acl_role'
+                        id: '73e63b22a515430593323d59d8b21027'
+                        key: {
+                            sys_security_acl: '0b2742f6eeab4d8fbd2c823ca91d1a4f'
+                            sys_user_role: {
+                                id: '3137af4999894b55b4420122b49ad51b'
+                                key: {
+                                    name: 'x_2212197_mygraph.mygraph_editor'
+                                }
+                            }
                         }
                     },
                     {
@@ -2876,6 +3645,43 @@ declare global {
                         key: {
                             logical_table_name: 'x_2212197_mygraph_link'
                             col_name_string: 'type'
+                        }
+                    },
+                    {
+                        table: 'sys_dictionary'
+                        id: '77201163b9744b8a8511744ba7a0e01e'
+                        key: {
+                            name: 'x_2212197_mygraph_project_position'
+                            element: 'pos_x'
+                        }
+                    },
+                    {
+                        table: 'ua_table_licensing_config'
+                        id: '783f55b1342a4f4f9a504fd8e3e9c156'
+                        key: {
+                            name: 'x_2212197_mygraph_project_position'
+                        }
+                    },
+                    {
+                        table: 'sys_ui_element'
+                        id: '78e15ec7c7e74932b4d047407cfb2af7'
+                        key: {
+                            sys_ui_section: {
+                                id: 'ce5dce0c4dcf4dd0b019cf3412c6adf9'
+                                key: {
+                                    name: 'x_2212197_mygraph_project'
+                                    caption: 'Project'
+                                    view: {
+                                        id: 'Default view'
+                                        key: {
+                                            name: 'NULL'
+                                        }
+                                    }
+                                    sys_domain: 'global'
+                                }
+                            }
+                            element: 'description'
+                            position: '1'
                         }
                     },
                     {
@@ -3043,8 +3849,31 @@ declare global {
                         }
                     },
                     {
+                        table: 'sys_ui_element'
+                        id: '7ed6fa7866334459a9b3daa62509420e'
+                        key: {
+                            sys_ui_section: {
+                                id: 'd3e48a465f3242768187346105d08f79'
+                                key: {
+                                    name: 'x_2212197_mygraph_node'
+                                    caption: 'Node'
+                                    view: {
+                                        id: 'Default view'
+                                        key: {
+                                            name: 'NULL'
+                                        }
+                                    }
+                                    sys_domain: 'global'
+                                }
+                            }
+                            element: 'layer'
+                            position: '1'
+                        }
+                    },
+                    {
                         table: 'sys_dictionary'
                         id: '7ee95ef0173a4e0e9bdd7eff4e85907d'
+                        deleted: true
                         key: {
                             name: 'x_2212197_mygraph_node'
                             element: 'pos_x'
@@ -3158,6 +3987,7 @@ declare global {
                     {
                         table: 'sys_ui_list_element'
                         id: '8432ea96c38dd7101e5e71edd40131cb'
+                        deleted: true
                         key: {
                             list_id: {
                                 id: '0c32ea96c38dd7101e5e71edd40131c9'
@@ -3240,6 +4070,14 @@ declare global {
                                     name: 'x_2212197_mygraph.mygraph_editor'
                                 }
                             }
+                        }
+                    },
+                    {
+                        table: 'sys_dictionary'
+                        id: '875ded24e5b54e1da275db2e8a41164b'
+                        key: {
+                            name: 'x_2212197_mygraph_project'
+                            element: 'name'
                         }
                     },
                     {
@@ -3330,6 +4168,7 @@ declare global {
                     {
                         table: 'sys_ui_element'
                         id: '8b19de8aad6742e3b3beecc4702a7ef6'
+                        deleted: true
                         key: {
                             sys_ui_section: {
                                 id: 'd3e48a465f3242768187346105d08f79'
@@ -3422,6 +4261,28 @@ declare global {
                     },
                     {
                         table: 'sys_ui_element'
+                        id: '8eb953df23bc4dfe9b8345236e66e746'
+                        key: {
+                            sys_ui_section: {
+                                id: '07c27a10567e461495b805d6f3e62632'
+                                key: {
+                                    name: 'x_2212197_mygraph_detail_field'
+                                    caption: 'Detail Field'
+                                    view: {
+                                        id: 'Default view'
+                                        key: {
+                                            name: 'NULL'
+                                        }
+                                    }
+                                    sys_domain: 'global'
+                                }
+                            }
+                            element: '.split'
+                            position: '6'
+                        }
+                    },
+                    {
+                        table: 'sys_ui_element'
                         id: '8ef5040032ab415cb516012b9e1488cc'
                         key: {
                             sys_ui_section: {
@@ -3501,11 +4362,54 @@ declare global {
                         }
                     },
                     {
+                        table: 'sys_ui_element'
+                        id: '91e039863ae6405385ae655cab8ef439'
+                        key: {
+                            sys_ui_section: {
+                                id: '07c27a10567e461495b805d6f3e62632'
+                                key: {
+                                    name: 'x_2212197_mygraph_detail_field'
+                                    caption: 'Detail Field'
+                                    view: {
+                                        id: 'Default view'
+                                        key: {
+                                            name: 'NULL'
+                                        }
+                                    }
+                                    sys_domain: 'global'
+                                }
+                            }
+                            element: 'field'
+                            position: '3'
+                        }
+                    },
+                    {
                         table: 'sys_choice_set'
                         id: '920cf719fa744cfead5a0385adf8514d'
                         key: {
                             name: 'x_2212197_mygraph_element_type'
                             element: 'font_size'
+                        }
+                    },
+                    {
+                        table: 'sys_dictionary'
+                        id: '9277fcfd817a41c39d05698450ea480a'
+                        key: {
+                            name: 'x_2212197_mygraph_project_position'
+                            element: 'pos_y'
+                        }
+                    },
+                    {
+                        table: 'sys_security_acl_role'
+                        id: '92e4752e5d50499f811ed253c602c096'
+                        key: {
+                            sys_security_acl: 'e161f5bcb3844fdaa465d81bbfd9af2d'
+                            sys_user_role: {
+                                id: '3137af4999894b55b4420122b49ad51b'
+                                key: {
+                                    name: 'x_2212197_mygraph.mygraph_editor'
+                                }
+                            }
                         }
                     },
                     {
@@ -3567,6 +4471,41 @@ declare global {
                             value: 'contrast'
                             language: 'en'
                             dependent_value: 'NULL'
+                        }
+                    },
+                    {
+                        table: 'sys_security_acl_role'
+                        id: '955ab98b4c3441edbf133eb5c9bf564d'
+                        key: {
+                            sys_security_acl: '8dcc053b36d44649b12c4e3ae58529f8'
+                            sys_user_role: {
+                                id: '3137af4999894b55b4420122b49ad51b'
+                                key: {
+                                    name: 'x_2212197_mygraph.mygraph_editor'
+                                }
+                            }
+                        }
+                    },
+                    {
+                        table: 'sys_ui_element'
+                        id: '956e231733134baaa7c4700a409546e8'
+                        key: {
+                            sys_ui_section: {
+                                id: '07c27a10567e461495b805d6f3e62632'
+                                key: {
+                                    name: 'x_2212197_mygraph_detail_field'
+                                    caption: 'Detail Field'
+                                    view: {
+                                        id: 'Default view'
+                                        key: {
+                                            name: 'NULL'
+                                        }
+                                    }
+                                    sys_domain: 'global'
+                                }
+                            }
+                            element: 'link_type'
+                            position: '9'
                         }
                     },
                     {
@@ -3700,6 +4639,19 @@ declare global {
                         }
                     },
                     {
+                        table: 'sys_security_acl_role'
+                        id: '98c54961afbb4a7981d56514cb796785'
+                        key: {
+                            sys_security_acl: 'a8c2dbcf3a9c4287b113f07f0e74c55c'
+                            sys_user_role: {
+                                id: '3137af4999894b55b4420122b49ad51b'
+                                key: {
+                                    name: 'x_2212197_mygraph.mygraph_editor'
+                                }
+                            }
+                        }
+                    },
+                    {
                         table: 'sys_ui_form_section'
                         id: '9955ae93c43147acaf9587f61c5f9041'
                         key: {
@@ -3784,6 +4736,14 @@ declare global {
                         }
                     },
                     {
+                        table: 'sys_dictionary'
+                        id: '9a6c414038d7420aa879b18c6670c2b2'
+                        key: {
+                            name: 'x_2212197_mygraph_project_position'
+                            element: 'node'
+                        }
+                    },
+                    {
                         table: 'sys_choice'
                         id: '9a73437a22d64b5aabc9c1340a217937'
                         key: {
@@ -3792,6 +4752,37 @@ declare global {
                             value: 'blue'
                             language: 'en'
                             dependent_value: 'NULL'
+                        }
+                    },
+                    {
+                        table: 'sys_ui_element'
+                        id: '9aa3a8f4f77440598e6b3781332adce6'
+                        key: {
+                            sys_ui_section: {
+                                id: '07c27a10567e461495b805d6f3e62632'
+                                key: {
+                                    name: 'x_2212197_mygraph_detail_field'
+                                    caption: 'Detail Field'
+                                    view: {
+                                        id: 'Default view'
+                                        key: {
+                                            name: 'NULL'
+                                        }
+                                    }
+                                    sys_domain: 'global'
+                                }
+                            }
+                            element: 'node_type'
+                            position: '7'
+                        }
+                    },
+                    {
+                        table: 'sys_documentation'
+                        id: '9afa5b620ca348248b24a7c72e3e4b06'
+                        key: {
+                            name: 'x_2212197_mygraph_project_position'
+                            element: 'node'
+                            language: 'en'
                         }
                     },
                     {
@@ -3820,6 +4811,15 @@ declare global {
                         }
                     },
                     {
+                        table: 'sys_documentation'
+                        id: '9c78b4316a1540dba83fe854c3d6b806'
+                        key: {
+                            name: 'x_2212197_mygraph_project_position'
+                            element: 'pos_x'
+                            language: 'en'
+                        }
+                    },
+                    {
                         table: 'sn_glider_source_artifact'
                         id: '9d4c924e2b6d4eaf9a28e7cddccac99e'
                         key: {
@@ -3835,6 +4835,28 @@ declare global {
                             value: 'orange'
                             language: 'en'
                             dependent_value: 'NULL'
+                        }
+                    },
+                    {
+                        table: 'sys_ui_element'
+                        id: '9df2342e931f4eb6a0556f099dbd575a'
+                        key: {
+                            sys_ui_section: {
+                                id: 'ce5dce0c4dcf4dd0b019cf3412c6adf9'
+                                key: {
+                                    name: 'x_2212197_mygraph_project'
+                                    caption: 'Project'
+                                    view: {
+                                        id: 'Default view'
+                                        key: {
+                                            name: 'NULL'
+                                        }
+                                    }
+                                    sys_domain: 'global'
+                                }
+                            }
+                            element: 'config'
+                            position: '2'
                         }
                     },
                     {
@@ -3990,6 +5012,19 @@ declare global {
                         }
                     },
                     {
+                        table: 'sys_security_acl_role'
+                        id: 'a1bddfad9de341cbbed7e6ee2d96e328'
+                        key: {
+                            sys_security_acl: '25d00c0aabc94079a3d11fdffe02146a'
+                            sys_user_role: {
+                                id: '3137af4999894b55b4420122b49ad51b'
+                                key: {
+                                    name: 'x_2212197_mygraph.mygraph_editor'
+                                }
+                            }
+                        }
+                    },
+                    {
                         table: 'sys_ui_element'
                         id: 'a20c315f3eaf47fc8f07d709fcb3e3d0'
                         deleted: true
@@ -4012,6 +5047,15 @@ declare global {
                         id: 'a44a5696c34dd7101e5e71edd40131e2'
                         key: {
                             name: 'x_2212197_mygraph_layer'
+                        }
+                    },
+                    {
+                        table: 'sys_documentation'
+                        id: 'a4955f882d7240abbb3df1cb07dacf58'
+                        key: {
+                            name: 'x_2212197_mygraph_project_position'
+                            element: 'project'
+                            language: 'en'
                         }
                     },
                     {
@@ -4221,6 +5265,15 @@ declare global {
                     },
                     {
                         table: 'sys_documentation'
+                        id: 'ab0cd0e2f7a0469fb6bfd634393259ef'
+                        key: {
+                            name: 'x_2212197_mygraph_project_position'
+                            element: 'pos_y'
+                            language: 'en'
+                        }
+                    },
+                    {
+                        table: 'sys_documentation'
                         id: 'ab212d5a087347ee8aff219c30d74578'
                         key: {
                             name: 'x_2212197_mygraph_node_entry'
@@ -4233,6 +5286,29 @@ declare global {
                         id: 'ab318e85e09a470cba71b1ff9a2c7575'
                         key: {
                             name: 'x_2212197_mygraph_layer'
+                        }
+                    },
+                    {
+                        table: 'sys_ui_list_element'
+                        id: 'ad2d5d2ebcce426491ed9bdbe9ddbe3e'
+                        key: {
+                            list_id: {
+                                id: '4c505ae48b824b938ce12a08aac049c5'
+                                key: {
+                                    name: 'x_2212197_mygraph_detail_field'
+                                    view: {
+                                        id: 'Default view'
+                                        key: {
+                                            name: 'NULL'
+                                        }
+                                    }
+                                    sys_domain: 'global'
+                                    element: 'NULL'
+                                    relationship: 'NULL'
+                                    parent: 'NULL'
+                                }
+                            }
+                            element: 'field'
                         }
                     },
                     {
@@ -4272,6 +5348,14 @@ declare global {
                         }
                     },
                     {
+                        table: 'sys_dictionary'
+                        id: 'ae461e6c06744e1fb03bfb311bf0d697'
+                        key: {
+                            name: 'x_2212197_mygraph_detail_field'
+                            element: 'project'
+                        }
+                    },
+                    {
                         table: 'sys_ui_element'
                         id: 'ae4a7fd05c4846b79caa77c079c1201a'
                         key: {
@@ -4302,6 +5386,29 @@ declare global {
                             value: 'gray'
                             language: 'en'
                             dependent_value: 'NULL'
+                        }
+                    },
+                    {
+                        table: 'sys_ui_list_element'
+                        id: 'ae5605be497c484d9f9fa696926d073a'
+                        key: {
+                            list_id: {
+                                id: '4c505ae48b824b938ce12a08aac049c5'
+                                key: {
+                                    name: 'x_2212197_mygraph_detail_field'
+                                    view: {
+                                        id: 'Default view'
+                                        key: {
+                                            name: 'NULL'
+                                        }
+                                    }
+                                    sys_domain: 'global'
+                                    element: 'NULL'
+                                    relationship: 'NULL'
+                                    parent: 'NULL'
+                                }
+                            }
+                            element: 'link_type'
                         }
                     },
                     {
@@ -4390,6 +5497,14 @@ declare global {
                         }
                     },
                     {
+                        table: 'sys_dictionary'
+                        id: 'b2882fbe7e9b42c691375ecb3f0cf3e2'
+                        key: {
+                            name: 'x_2212197_mygraph_detail_field'
+                            element: 'NULL'
+                        }
+                    },
+                    {
                         table: 'sys_choice'
                         id: 'b347d3ac3f3246b6855339aeac93ce04'
                         key: {
@@ -4413,11 +5528,49 @@ declare global {
                     },
                     {
                         table: 'sys_documentation'
+                        id: 'b4ed603ad5cc4a29baf4670e5786f8f9'
+                        key: {
+                            name: 'x_2212197_mygraph_detail_field'
+                            element: 'order'
+                            language: 'en'
+                        }
+                    },
+                    {
+                        table: 'sys_documentation'
                         id: 'b4fc062160d6457886a6ec94877dc41f'
                         key: {
                             name: 'x_2212197_mygraph_link_type'
                             element: 'arrow_end'
                             language: 'en'
+                        }
+                    },
+                    {
+                        table: 'sys_ui_element'
+                        id: 'b552ff1e2d874b1cb7442e472ed4c907'
+                        key: {
+                            sys_ui_section: {
+                                id: '07c27a10567e461495b805d6f3e62632'
+                                key: {
+                                    name: 'x_2212197_mygraph_detail_field'
+                                    caption: 'Detail Field'
+                                    view: {
+                                        id: 'Default view'
+                                        key: {
+                                            name: 'NULL'
+                                        }
+                                    }
+                                    sys_domain: 'global'
+                                }
+                            }
+                            element: '.begin_split'
+                            position: '0'
+                        }
+                    },
+                    {
+                        table: 'sys_db_object'
+                        id: 'b5c30f5277e8455f8f1c4d264330faf9'
+                        key: {
+                            name: 'x_2212197_mygraph_project'
                         }
                     },
                     {
@@ -4498,6 +5651,29 @@ declare global {
                         key: {
                             name: 'x_2212197_mygraph_link_type'
                             element: 'NULL'
+                        }
+                    },
+                    {
+                        table: 'sys_ui_list_element'
+                        id: 'bbe5681c096b4d13868a2a0ada55d203'
+                        key: {
+                            list_id: {
+                                id: '63944363c2fa4e6fb7c83a3b4e286e4d'
+                                key: {
+                                    name: 'x_2212197_mygraph_project'
+                                    view: {
+                                        id: 'Default view'
+                                        key: {
+                                            name: 'NULL'
+                                        }
+                                    }
+                                    sys_domain: 'global'
+                                    element: 'NULL'
+                                    relationship: 'NULL'
+                                    parent: 'NULL'
+                                }
+                            }
+                            element: 'sys_updated_on'
                         }
                     },
                     {
@@ -4585,6 +5761,14 @@ declare global {
                         }
                     },
                     {
+                        table: 'sys_dictionary'
+                        id: 'bf18ba5c609e4844a0d2e64551b1a5e4'
+                        key: {
+                            name: 'x_2212197_mygraph_project_collapsed'
+                            element: 'NULL'
+                        }
+                    },
+                    {
                         table: 'sys_ui_element'
                         id: 'bf74fe65a9014b928db71f42c7208bcc'
                         deleted: true
@@ -4621,6 +5805,13 @@ declare global {
                         key: {
                             name: 'x_2212197_mygraph_link'
                             element: 'NULL'
+                        }
+                    },
+                    {
+                        table: 'ua_table_licensing_config'
+                        id: 'c0f07275242e42dc85e59cc96b2f7dc9'
+                        key: {
+                            name: 'x_2212197_mygraph_project_collapsed'
                         }
                     },
                     {
@@ -4661,6 +5852,7 @@ declare global {
                     {
                         table: 'sys_ui_element'
                         id: 'c2982a043cec44fa816daea61f9bb885'
+                        deleted: true
                         key: {
                             sys_ui_section: {
                                 id: 'd3e48a465f3242768187346105d08f79'
@@ -4701,6 +5893,13 @@ declare global {
                         }
                     },
                     {
+                        table: 'sys_db_object'
+                        id: 'c393c652e70448a182b0ccbbc6b3c3d5'
+                        key: {
+                            name: 'x_2212197_mygraph_detail_field'
+                        }
+                    },
+                    {
                         table: 'sys_documentation'
                         id: 'c3e091a927cf4627a65aeb42fa4fa31a'
                         key: {
@@ -4736,6 +5935,29 @@ declare global {
                         }
                     },
                     {
+                        table: 'sys_ui_list_element'
+                        id: 'c60556ae0f544dd89e513cfe0693b685'
+                        key: {
+                            list_id: {
+                                id: '63944363c2fa4e6fb7c83a3b4e286e4d'
+                                key: {
+                                    name: 'x_2212197_mygraph_project'
+                                    view: {
+                                        id: 'Default view'
+                                        key: {
+                                            name: 'NULL'
+                                        }
+                                    }
+                                    sys_domain: 'global'
+                                    element: 'NULL'
+                                    relationship: 'NULL'
+                                    parent: 'NULL'
+                                }
+                            }
+                            element: 'name'
+                        }
+                    },
+                    {
                         table: 'sys_security_acl_role'
                         id: 'c61a68cbc62e4fe2af687a1134deb129'
                         key: {
@@ -4746,6 +5968,23 @@ declare global {
                                     name: 'x_2212197_mygraph.mygraph_editor'
                                 }
                             }
+                        }
+                    },
+                    {
+                        table: 'sys_dictionary'
+                        id: 'c69b7e02849747fb937b63e311e7b75a'
+                        key: {
+                            name: 'x_2212197_mygraph_project_collapsed'
+                            element: 'project'
+                        }
+                    },
+                    {
+                        table: 'sys_documentation'
+                        id: 'c6a3f91525824ee293b8335d1288a00a'
+                        key: {
+                            name: 'x_2212197_mygraph_project_position'
+                            element: 'NULL'
+                            language: 'en'
                         }
                     },
                     {
@@ -4795,11 +6034,46 @@ declare global {
                         }
                     },
                     {
+                        table: 'sys_documentation'
+                        id: 'c957b72e69a2406ea075558f5c0f9b80'
+                        key: {
+                            name: 'x_2212197_mygraph_detail_field'
+                            element: 'entry_type'
+                            language: 'en'
+                        }
+                    },
+                    {
+                        table: 'sys_dictionary'
+                        id: 'c9d5709c1b1d499497b9c1b41e273d6e'
+                        key: {
+                            name: 'x_2212197_mygraph_detail_field'
+                            element: 'link_type'
+                        }
+                    },
+                    {
+                        table: 'sys_documentation'
+                        id: 'ca354ad1f5094f128f1a2e07d74ec95b'
+                        key: {
+                            name: 'x_2212197_mygraph_project'
+                            element: 'NULL'
+                            language: 'en'
+                        }
+                    },
+                    {
                         table: 'sn_glider_source_artifact_m2m'
                         id: 'ca547f84416a480dabb05c21f440e34f'
                         key: {
                             application_file: 'e2ec3a9cb731449a9e71eab824bd2d7b'
                             source_artifact: '9d4c924e2b6d4eaf9a28e7cddccac99e'
+                        }
+                    },
+                    {
+                        table: 'sys_documentation'
+                        id: 'caadefec661e49e38c73971a45b15dfe'
+                        key: {
+                            name: 'x_2212197_mygraph_project'
+                            element: 'description'
+                            language: 'en'
                         }
                     },
                     {
@@ -4842,6 +6116,29 @@ declare global {
                             value: 'red'
                             language: 'en'
                             dependent_value: 'NULL'
+                        }
+                    },
+                    {
+                        table: 'sys_ui_section'
+                        id: 'ce5dce0c4dcf4dd0b019cf3412c6adf9'
+                        key: {
+                            name: 'x_2212197_mygraph_project'
+                            caption: 'Project'
+                            view: {
+                                id: 'Default view'
+                                key: {
+                                    name: 'NULL'
+                                }
+                            }
+                            sys_domain: 'global'
+                        }
+                    },
+                    {
+                        table: 'sys_dictionary'
+                        id: 'cea8c0cdb4d64674bc21e35651529a98'
+                        key: {
+                            name: 'x_2212197_mygraph_detail_field'
+                            element: 'table'
                         }
                     },
                     {
@@ -4992,6 +6289,28 @@ declare global {
                     },
                     {
                         table: 'sys_ui_element'
+                        id: 'd419cafe752344aabac5372b987ef951'
+                        key: {
+                            sys_ui_section: {
+                                id: 'ce5dce0c4dcf4dd0b019cf3412c6adf9'
+                                key: {
+                                    name: 'x_2212197_mygraph_project'
+                                    caption: 'Project'
+                                    view: {
+                                        id: 'Default view'
+                                        key: {
+                                            name: 'NULL'
+                                        }
+                                    }
+                                    sys_domain: 'global'
+                                }
+                            }
+                            element: 'name'
+                            position: '0'
+                        }
+                    },
+                    {
+                        table: 'sys_ui_element'
                         id: 'd47682aa890b468993abdfd4aab1ab46'
                         key: {
                             sys_ui_section: {
@@ -5127,6 +6446,14 @@ declare global {
                         }
                     },
                     {
+                        table: 'sys_index'
+                        id: 'd8f58f92c6f54ff09d447c97078ac984'
+                        key: {
+                            logical_table_name: 'x_2212197_mygraph_project_collapsed'
+                            col_name_string: 'project,entry'
+                        }
+                    },
+                    {
                         table: 'sys_security_acl_role'
                         id: 'd9056ec836384b9bbb70981b71c3913c'
                         key: {
@@ -5147,8 +6474,22 @@ declare global {
                         }
                     },
                     {
+                        table: 'sys_security_acl_role'
+                        id: 'daa0f80553ff495a90befc8a8e5fe900'
+                        key: {
+                            sys_security_acl: '000ffe237e124916b842f5ce27d54549'
+                            sys_user_role: {
+                                id: '3137af4999894b55b4420122b49ad51b'
+                                key: {
+                                    name: 'x_2212197_mygraph.mygraph_editor'
+                                }
+                            }
+                        }
+                    },
+                    {
                         table: 'sys_ui_element'
                         id: 'dade3ee08c5a499c8e87551f110deeac'
+                        deleted: true
                         key: {
                             sys_ui_section: {
                                 id: 'd3e48a465f3242768187346105d08f79'
@@ -5179,6 +6520,7 @@ declare global {
                     {
                         table: 'sys_ui_element'
                         id: 'dd0fec10cd4c4ecc981bf234138ad2f9'
+                        deleted: true
                         key: {
                             sys_ui_section: {
                                 id: 'd3e48a465f3242768187346105d08f79'
@@ -5213,6 +6555,38 @@ declare global {
                             }
                             element: '.begin_split'
                             position: '0'
+                        }
+                    },
+                    {
+                        table: 'sys_ui_list_element'
+                        id: 'dd8ae962122a4febbb60a4cc7fe78dc9'
+                        key: {
+                            list_id: {
+                                id: '63944363c2fa4e6fb7c83a3b4e286e4d'
+                                key: {
+                                    name: 'x_2212197_mygraph_project'
+                                    view: {
+                                        id: 'Default view'
+                                        key: {
+                                            name: 'NULL'
+                                        }
+                                    }
+                                    sys_domain: 'global'
+                                    element: 'NULL'
+                                    relationship: 'NULL'
+                                    parent: 'NULL'
+                                }
+                            }
+                            element: 'sys_updated_by'
+                        }
+                    },
+                    {
+                        table: 'sys_documentation'
+                        id: 'df3f8dc35103456eae796f614188326c'
+                        key: {
+                            name: 'x_2212197_mygraph_project'
+                            element: 'config'
+                            language: 'en'
                         }
                     },
                     {
@@ -5252,6 +6626,28 @@ declare global {
                                     name: 'x_2212197_mygraph.mygraph_editor'
                                 }
                             }
+                        }
+                    },
+                    {
+                        table: 'sys_ui_element'
+                        id: 'e1f9504eb86943c883ddf6a50641bd5f'
+                        key: {
+                            sys_ui_section: {
+                                id: '07c27a10567e461495b805d6f3e62632'
+                                key: {
+                                    name: 'x_2212197_mygraph_detail_field'
+                                    caption: 'Detail Field'
+                                    view: {
+                                        id: 'Default view'
+                                        key: {
+                                            name: 'NULL'
+                                        }
+                                    }
+                                    sys_domain: 'global'
+                                }
+                            }
+                            element: 'label'
+                            position: '4'
                         }
                     },
                     {
@@ -5333,6 +6729,28 @@ declare global {
                                 }
                             }
                             element: 'font_size'
+                            position: '10'
+                        }
+                    },
+                    {
+                        table: 'sys_ui_element'
+                        id: 'e647aaaf027f4648b02159239d0c5f14'
+                        key: {
+                            sys_ui_section: {
+                                id: '07c27a10567e461495b805d6f3e62632'
+                                key: {
+                                    name: 'x_2212197_mygraph_detail_field'
+                                    caption: 'Detail Field'
+                                    view: {
+                                        id: 'Default view'
+                                        key: {
+                                            name: 'NULL'
+                                        }
+                                    }
+                                    sys_domain: 'global'
+                                }
+                            }
+                            element: '.end_split'
                             position: '10'
                         }
                     },
@@ -5501,6 +6919,23 @@ declare global {
                     },
                     {
                         table: 'sys_documentation'
+                        id: 'ea44d682509947448d04cd37d8232a74'
+                        key: {
+                            name: 'x_2212197_mygraph_detail_field'
+                            element: 'node_type'
+                            language: 'en'
+                        }
+                    },
+                    {
+                        table: 'sys_dictionary'
+                        id: 'eb594d0cf38141d19231a71741d7cdb8'
+                        key: {
+                            name: 'x_2212197_mygraph_project'
+                            element: 'NULL'
+                        }
+                    },
+                    {
+                        table: 'sys_documentation'
                         id: 'ecbe57f935c44c159e13415cd8fd5ac0'
                         key: {
                             name: 'x_2212197_mygraph_element_type'
@@ -5600,11 +7035,42 @@ declare global {
                         }
                     },
                     {
+                        table: 'sys_ui_list_element'
+                        id: 'f0749c99620c4fc78500a1deee0c7461'
+                        key: {
+                            list_id: {
+                                id: '63944363c2fa4e6fb7c83a3b4e286e4d'
+                                key: {
+                                    name: 'x_2212197_mygraph_project'
+                                    view: {
+                                        id: 'Default view'
+                                        key: {
+                                            name: 'NULL'
+                                        }
+                                    }
+                                    sys_domain: 'global'
+                                    element: 'NULL'
+                                    relationship: 'NULL'
+                                    parent: 'NULL'
+                                }
+                            }
+                            element: 'description'
+                        }
+                    },
+                    {
                         table: 'sys_choice_set'
                         id: 'f09b1407e1c74d4680f88aafa16c50d7'
                         key: {
                             name: 'x_2212197_mygraph_node_type'
                             element: 'fill_color'
+                        }
+                    },
+                    {
+                        table: 'sys_dictionary'
+                        id: 'f0a91b01598b4d2f9497dc285e097727'
+                        key: {
+                            name: 'x_2212197_mygraph_project_collapsed'
+                            element: 'entry'
                         }
                     },
                     {
@@ -5642,6 +7108,15 @@ declare global {
                         }
                     },
                     {
+                        table: 'sys_documentation'
+                        id: 'f229b2d4ca3b45faacc00d0b6ffe1f8f'
+                        key: {
+                            name: 'x_2212197_mygraph_detail_field'
+                            element: 'field'
+                            language: 'en'
+                        }
+                    },
+                    {
                         table: 'sys_security_acl_role'
                         id: 'f2eae2d99cca4cbeb04149074c1d8a7e'
                         key: {
@@ -5665,6 +7140,14 @@ declare global {
                                     name: 'x_2212197_mygraph.mygraph_editor'
                                 }
                             }
+                        }
+                    },
+                    {
+                        table: 'sys_dictionary'
+                        id: 'f341b3ffaa234840b931312ce26c1a5a'
+                        key: {
+                            name: 'x_2212197_mygraph_project_position'
+                            element: 'NULL'
                         }
                     },
                     {
@@ -5718,11 +7201,43 @@ declare global {
                     },
                     {
                         table: 'sys_documentation'
+                        id: 'f966362bc54c471fb3179cd479f97ca3'
+                        key: {
+                            name: 'x_2212197_mygraph_project_collapsed'
+                            element: 'NULL'
+                            language: 'en'
+                        }
+                    },
+                    {
+                        table: 'sys_documentation'
                         id: 'f9a3817802084c1696ef643e1af6570c'
                         key: {
                             name: 'x_2212197_mygraph_layer'
                             element: 'order'
                             language: 'en'
+                        }
+                    },
+                    {
+                        table: 'sys_ui_list_element'
+                        id: 'f9a3c4ff80c24c27b1979b0b515ed033'
+                        key: {
+                            list_id: {
+                                id: '4c505ae48b824b938ce12a08aac049c5'
+                                key: {
+                                    name: 'x_2212197_mygraph_detail_field'
+                                    view: {
+                                        id: 'Default view'
+                                        key: {
+                                            name: 'NULL'
+                                        }
+                                    }
+                                    sys_domain: 'global'
+                                    element: 'NULL'
+                                    relationship: 'NULL'
+                                    parent: 'NULL'
+                                }
+                            }
+                            element: 'order'
                         }
                     },
                     {
@@ -5778,6 +7293,20 @@ declare global {
                         }
                     },
                     {
+                        table: 'sys_ui_form'
+                        id: 'fb0a22d9d05f488bae9fc7d4a33f4aef'
+                        key: {
+                            name: 'x_2212197_mygraph_project'
+                            view: {
+                                id: 'Default view'
+                                key: {
+                                    name: 'NULL'
+                                }
+                            }
+                            sys_domain: 'global'
+                        }
+                    },
+                    {
                         table: 'sys_dictionary'
                         id: 'fbed1cae5d154424ad1e2de24b176c27'
                         key: {
@@ -5813,6 +7342,28 @@ declare global {
                             name: 'x_2212197_mygraph_link_type'
                             element: 'NULL'
                             language: 'en'
+                        }
+                    },
+                    {
+                        table: 'sys_ui_element'
+                        id: 'fcbb1bea96904451932cc99c41b6dead'
+                        key: {
+                            sys_ui_section: {
+                                id: 'd3e48a465f3242768187346105d08f79'
+                                key: {
+                                    name: 'x_2212197_mygraph_node'
+                                    caption: 'Node'
+                                    view: {
+                                        id: 'Default view'
+                                        key: {
+                                            name: 'NULL'
+                                        }
+                                    }
+                                    sys_domain: 'global'
+                                }
+                            }
+                            element: 'name'
+                            position: '0'
                         }
                     },
                     {
@@ -5873,11 +7424,28 @@ declare global {
                         }
                     },
                     {
+                        table: 'sys_dictionary'
+                        id: 'feb974698e53482a92948faa700b6da0'
+                        key: {
+                            name: 'x_2212197_mygraph_detail_field'
+                            element: 'entry_type'
+                        }
+                    },
+                    {
                         table: 'sys_documentation'
                         id: 'fedbb5f746264a09822c11c1fb991bf2'
                         key: {
                             name: 'x_2212197_mygraph_element_tag'
                             element: 'element'
+                            language: 'en'
+                        }
+                    },
+                    {
+                        table: 'sys_documentation'
+                        id: 'ff531f3cb69e4e81942c54102e787764'
+                        key: {
+                            name: 'x_2212197_mygraph_detail_field'
+                            element: 'label'
                             language: 'en'
                         }
                     },

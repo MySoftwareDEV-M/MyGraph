@@ -100,6 +100,48 @@ main {
     margin-inline-start: auto;
 }
 
+/* Project bar */
+.mg-project {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: end;
+    gap: var(--mg-space-sm);
+}
+
+.mg-project__select {
+    inline-size: 14rem;
+    max-inline-size: 100%;
+}
+
+.mg-project__dirty {
+    align-self: center;
+    color: var(--mg-color-text-muted);
+    font-size: var(--mg-font-sm);
+    font-style: italic;
+}
+
+/* Configured "Details and actions" fields */
+.mg-fields {
+    display: grid;
+    gap: var(--mg-space-sm);
+    margin: 0;
+}
+
+.mg-fields__item {
+    display: grid;
+    gap: 2px;
+}
+
+.mg-fields__label {
+    color: var(--mg-color-text-muted);
+    font-size: var(--mg-font-sm);
+}
+
+.mg-fields__value {
+    margin: 0;
+    overflow-wrap: anywhere;
+}
+
 /* Filter bar: predefined filters for layers, types and tags */
 .mg-filters {
     display: grid;

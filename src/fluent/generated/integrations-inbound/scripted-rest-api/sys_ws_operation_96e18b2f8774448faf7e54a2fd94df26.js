@@ -5,7 +5,8 @@
         response.setBody(service.getGlobalView(
             service.queryParam(request, 'layer'),
             service.queryParam(request, 'span'),
-            service.readFilter(request)
+            service.readFilter(request),
+            service.queryParam(request, 'project')
         ));
     } catch (e) {
         service.writeError(response, e);

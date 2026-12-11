@@ -9,7 +9,7 @@
  * Tables (never changed here):
  *   x_2212197_mygraph_element     name                       (base, extensible)
  *   x_2212197_mygraph_layer       name, order, description
- *   x_2212197_mygraph_node        layer, pos_x, pos_y, type  (extends element)
+ *   x_2212197_mygraph_node        layer, type  (extends element; positions live in projects)
  *   x_2212197_mygraph_node_entry  node, order, type          (extends element)
  *   x_2212197_mygraph_link        a, b, type                 (extends element; a = start, b = end)
  *   x_2212197_mygraph_*_type      styling per type, see MyGraphTypes
@@ -262,7 +262,7 @@ MyGraphService.prototype = {
      * entries and links by type and tag; a link is only shown when both of its
      * endpoints are visible.
      */
-    getGlobalView: function (layerSysId, span, filter) {
+    getGlobalView: function (layerSysId, span, filter, projectId) {
         var self = this;
         filter = filter || this.emptyFilter();
         var allLayers = this._loadLayers();
@@ -322,11 +322,12 @@ MyGraphService.prototype = {
                 sys_id: sysId,
                 name: self._str(gr.getValue('name')),
                 layer: self._str(gr.getValue('layer')),
-                pos_x: self._float(gr.getValue('pos_x')),
-                pos_y: self._float(gr.getValue('pos_y')),
+                pos_x: 0,
+                pos_y: 0,
                 type: self._str(gr.getValue('type')),
             });
         }, nodeCondition);
+        new MyGraphProjects().applyPositions(this._str(projectId), nodes);
 
         if (!nodeIds.length) {
             return { layers: windowLayers, nodes: [], edges: [], stubs: [] };
@@ -419,7 +420,7 @@ MyGraphService.prototype = {
     /* ================================================================== */
 
     /** Layer view: exactly one layer with expanded nodes, restricted by the optional filter. */
-    getLayerView: function (layerSysId, filter) {
+    getLayerView: function (layerSysId, filter, projectId) {
         var self = this;
         filter = filter || this.emptyFilter();
         var layerId = this._str(layerSysId);
@@ -454,8 +455,9 @@ MyGraphService.prototype = {
             var node = {
                 sys_id: nodeId,
                 name: this._str(nodeGr.getValue('name')),
-                pos_x: this._float(nodeGr.getValue('pos_x')),
-                pos_y: this._float(nodeGr.getValue('pos_y')),
+                layer: layerId,
+                pos_x: 0,
+                pos_y: 0,
                 type: this._str(nodeGr.getValue('type')),
                 entries: [],
             };
@@ -465,6 +467,7 @@ MyGraphService.prototype = {
             elementClass[nodeId] = this.TABLE_NODE;
         }
         nodes.sort(this._byName);
+        new MyGraphProjects().applyPositions(this._str(projectId), nodes);
 
         if (!nodeIds.length) {
             return { layer: layer, nodes: [], links: [], stubs: [] };
@@ -555,7 +558,7 @@ MyGraphService.prototype = {
     /* ================================================================== */
 
     /** Detail information for the detail panel of a selected element. */
-    getElement: function (sysId) {
+    getElement: function (sysId, projectId) {
         var elementId = this._str(sysId);
         if (!elementId) {
             this._fail(400, 'An element sys_id is required.');
@@ -576,9 +579,15 @@ MyGraphService.prototype = {
             this._fail(400, 'Element "' + elementId + '" is neither a Node, a Node Entry nor a Link.');
         }
 
+        var projects = new MyGraphProjects();
+        var actualTable = projects.actualTable(className, elementId);
+        var record = new GlideRecord(actualTable);
+        record.get(elementId);
+
         var result = {
             sys_id: elementId,
-            sys_class_name: className,
+            sys_class_name: actualTable,
+            table_label: this._str(record.getClassDisplayValue()),
             type: type,
             name: this._str(element.getValue('name')),
             fields: {},
@@ -598,67 +607,10 @@ MyGraphService.prototype = {
         } else {
             result.fields = this._linkFields(elementId);
         }
+        /* Details and actions configured in the project; null = show the default fields */
+        result.configured = projects.detailFields(this._str(projectId), record, this._str(record.getValue('type')));
 
         return result;
-    },
-
-    /* ================================================================== */
-    /* 5. POST /nodes/positions                                            */
-    /* ================================================================== */
-
-    /** Bulk update of node positions. */
-    updateNodePositions: function (positions) {
-        var self = this;
-        if (!positions || typeof positions.length !== 'number' || !positions.length) {
-            this._fail(400, 'The body must contain a non-empty "positions" array.');
-        }
-
-        var errors = [];
-        var wanted = {};
-        var ids = [];
-
-        for (var i = 0; i < positions.length; i++) {
-            var entry = positions[i];
-            var sysId = entry ? this._str(entry.sys_id) : '';
-            if (!sysId) {
-                errors.push('A position entry without sys_id was skipped.');
-                continue;
-            }
-            var posX = this._optionalFloat(entry.pos_x);
-            var posY = this._optionalFloat(entry.pos_y);
-            if (posX === null || posY === null) {
-                errors.push('Node "' + sysId + '": pos_x and pos_y must both be numbers.');
-                continue;
-            }
-            if (!wanted[sysId]) {
-                ids.push(sysId);
-            }
-            wanted[sysId] = { pos_x: posX, pos_y: posY };
-        }
-
-        var updated = 0;
-        var found = {};
-        if (ids.length) {
-            this._eachInChunks(this.TABLE_NODE, 'sys_id', ids, function (gr) {
-                var sysId = gr.getUniqueValue();
-                found[sysId] = true;
-                gr.setValue('pos_x', wanted[sysId].pos_x);
-                gr.setValue('pos_y', wanted[sysId].pos_y);
-                if (gr.update()) {
-                    updated++;
-                } else {
-                    errors.push('Node "' + sysId + '" could not be updated. ' + self._abortMessage(''));
-                }
-            });
-        }
-
-        for (var m = 0; m < ids.length; m++) {
-            if (!found[ids[m]]) {
-                errors.push('Node "' + ids[m] + '" does not exist.');
-            }
-        }
-
-        return { updated: updated, errors: errors };
     },
 
     /* ================================================================== */
@@ -1176,8 +1128,6 @@ MyGraphService.prototype = {
             type: new MyGraphTypes().typeName(this.TABLE_NODE_TYPE, node.getValue('type')),
             layer: layerId,
             layer_name: this._str(layerNames[layerId]),
-            pos_x: this._float(node.getValue('pos_x')),
-            pos_y: this._float(node.getValue('pos_y')),
             entry_count: this._countEntriesOfNode(sysId),
             link_count: this._countLinksOfElement(sysId),
         };

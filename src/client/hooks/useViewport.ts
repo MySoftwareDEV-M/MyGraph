@@ -43,6 +43,12 @@ export function useViewport() {
 
     const reset = useCallback(() => commit(INITIAL), [commit])
 
+    /** Restores a saved viewport (e.g. from a project). */
+    const set = useCallback(
+        (next: Viewport | undefined) => commit(next && next.scale > 0 ? next : INITIAL),
+        [commit],
+    )
+
     /** Converts client coordinates into canvas content coordinates. */
     const toContent = useCallback((clientX: number, clientY: number, rect: DOMRect) => {
         const current = viewportRef.current
@@ -52,5 +58,5 @@ export function useViewport() {
         }
     }, [])
 
-    return { viewport, viewportRef, zoomAt, panBy, reset, toContent }
+    return { viewport, viewportRef, zoomAt, panBy, reset, set, toContent }
 }

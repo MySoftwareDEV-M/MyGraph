@@ -8,8 +8,8 @@ Form({
             caption: 'Node',
             content: [
                 {
-                    layout: 'two-column',
-                    leftElements: [
+                    layout: 'one-column',
+                    elements: [
                         {
                             field: 'name',
                             type: 'table_field',
@@ -20,16 +20,6 @@ Form({
                         },
                         {
                             field: 'type',
-                            type: 'table_field',
-                        },
-                    ],
-                    rightElements: [
-                        {
-                            field: 'pos_x',
-                            type: 'table_field',
-                        },
-                        {
-                            field: 'pos_y',
                             type: 'table_field',
                         },
                     ],

@@ -14,6 +14,8 @@ export interface Route {
     pane: Pane
     /** Predefined filters (layers, types, tags). */
     filter: GraphFilter
+    /** Project whose positions and configuration are shown. */
+    project: string
 }
 
 const readRoute = (): Route => {
@@ -25,6 +27,7 @@ const readRoute = (): Route => {
         span: clamp(parseInt(params.get('span') || '2', 10) || 2, 1, 3),
         pane: pane === 'global' || pane === 'layer' ? pane : 'both',
         filter: readFilter(params),
+        project: params.get('project') || '',
     }
 }
 
@@ -45,6 +48,8 @@ export function useRoute() {
         params.set('span', String(merged.span))
         params.set('pane', merged.pane)
         writeFilter(params, merged.filter)
+        if (merged.project) params.set('project', merged.project)
+        else params.delete('project')
         const url = `${window.location.pathname}?${params.toString()}`
         if (replace) window.history.replaceState({}, '', url)
         else window.history.pushState({}, '', url)

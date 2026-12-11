@@ -12,10 +12,11 @@ import GlobalToolbar from './components/GlobalToolbar'
 import GlobalView from './components/GlobalView'
 import LayerLinksToolbar from './components/LayerToolbar'
 import LayerView from './components/LayerView'
+import ProjectBar from './components/ProjectBar'
 import { useErrors } from './hooks/useErrors'
 import { useGlobalViewport } from './hooks/useGlobalViewport'
 import { useGraphData } from './hooks/useGraphData'
-import { usePositionSaver } from './hooks/usePositionSaver'
+import { useProject } from './hooks/useProject'
 import { Pane, useRoute } from './hooks/useRoute'
 import { useViewport } from './hooks/useViewport'
 import { api } from './services/api'
@@ -48,30 +49,111 @@ export default function App() {
     const [confirmRequest, setConfirmRequest] = useState<ConfirmRequest | null>(null)
     // Incremented by the Reload button: reloads types, tags, layers, both views and the details.
     const [reloadKey, setReloadKey] = useState(0)
-    // Collapsed parent entries (entry sys_id -> true); kept while the page is open.
-    const [collapsed, setCollapsed] = useState<Record<string, boolean>>({})
-    const toggleCollapse = useCallback((entrySysId: string) => {
-        setCollapsed(current => {
-            const next = { ...current }
-            if (next[entrySysId]) delete next[entrySysId]
-            else next[entrySysId] = true
-            return next
-        })
-    }, [])
     const canvas = useViewport()
     const globalViewport = useGlobalViewport()
 
     const {
         layers,
         layersLoading,
-        globalData,
+        globalData: loadedGlobalData,
         globalLoading,
-        layerData,
+        layerData: loadedLayerData,
         layerLoading,
-        reloadGlobal,
         reloadBoth,
         reloadLayers,
-    } = useGraphData(route.start, route.span, route.layer, filterQuery(route.filter), notifyError)
+    } = useGraphData(
+        route.start,
+        route.span,
+        route.layer,
+        filterQuery(route.filter),
+        route.project,
+        notifyError,
+    )
+
+    // The project holds positions, view configuration and collapsed entries;
+    // nothing is stored until "Save project".
+    const globalViewportState = useMemo(
+        () => ({ scale: globalViewport.scale, pans: globalViewport.pans }),
+        [globalViewport.scale, globalViewport.pans],
+    )
+    const projectState = useProject({
+        route,
+        navigate,
+        layerViewport: canvas.viewport,
+        setLayerViewport: canvas.set,
+        globalViewport: globalViewportState,
+        setGlobalViewport: globalViewport.set,
+        layersLoading,
+        reloadKey,
+        onError: notifyError,
+    })
+    const { pending, collapsed, toggleCollapse } = projectState
+
+    // Unsaved positions are shown on top of the loaded data in both views.
+    const withPending = useCallback(
+        <T extends { nodes: { sys_id: string; pos_x: number; pos_y: number }[] }>(data: T | null): T | null => {
+            if (!data || Object.keys(pending).length === 0) return data
+            return {
+                ...data,
+                nodes: data.nodes.map(node =>
+                    pending[node.sys_id]
+                        ? { ...node, pos_x: pending[node.sys_id].pos_x, pos_y: pending[node.sys_id].pos_y }
+                        : node,
+                ),
+            }
+        },
+        [pending],
+    )
+    const layerData = useMemo(() => withPending(loadedLayerData), [withPending, loadedLayerData])
+    const globalData = useMemo(() => withPending(loadedGlobalData), [withPending, loadedGlobalData])
+
+    /** Nodes the server placed automatically in the loaded views: saved with the project. */
+    const autoPlaced = useCallback((): PositionUpdate[] => {
+        const result: Record<string, PositionUpdate> = {}
+        const collect = (nodes: { sys_id: string; pos_x: number; pos_y: number; auto?: boolean }[]) =>
+            nodes.forEach(node => {
+                if (node.auto) result[node.sys_id] = { sys_id: node.sys_id, pos_x: node.pos_x, pos_y: node.pos_y }
+            })
+        if (loadedGlobalData) collect(loadedGlobalData.nodes)
+        if (loadedLayerData) collect(loadedLayerData.nodes)
+        return Object.keys(result).map(key => result[key])
+    }, [loadedGlobalData, loadedLayerData])
+
+    const handleSaveProject = useCallback(() => {
+        projectState.save(autoPlaced()).then(ok => {
+            if (ok) {
+                notify('Project saved.', 'positive')
+                reloadBoth()
+            }
+        })
+    }, [projectState, autoPlaced, notify, reloadBoth])
+
+    const handleSaveProjectAs = useCallback(
+        (name: string) => {
+            projectState.saveAs(name, autoPlaced()).then(ok => {
+                if (ok) notify(`Project "${name}" created.`, 'positive')
+            })
+        },
+        [projectState, autoPlaced, notify],
+    )
+
+    const handleSwitchProject = useCallback(
+        (projectSysId: string) => {
+            if (!projectState.dirty) {
+                projectState.switchProject(projectSysId)
+                return
+            }
+            setConfirmRequest({
+                title: 'Discard unsaved changes?',
+                message:
+                    'The current project has unsaved changes (view, positions or collapsed entries). Switching discards them.',
+                confirmLabel: 'Discard and switch',
+                destructive: true,
+                run: () => projectState.switchProject(projectSysId),
+            })
+        },
+        [projectState],
+    )
 
     const filterCount = activeFilterCount(route.filter)
     const [showFilters, setShowFilters] = useState(filterCount > 0)
@@ -82,7 +164,6 @@ export default function App() {
         return layers.filter(layer => route.filter.layers.indexOf(layer.sys_id) !== -1)
     }, [layers, route.filter.layers])
 
-    const { queue } = usePositionSaver(notifyError, reloadGlobal)
 
     useEffect(() => {
         document.title = 'MyGraph'
@@ -176,10 +257,7 @@ export default function App() {
         [jumpToElement],
     )
 
-    const handlePositions = useCallback(
-        (updates: PositionUpdate[]) => queue(updates),
-        [queue],
-    )
+    const handlePositions = projectState.movePositions
 
     const handleCreateLink = useCallback(
         (a: string, b: string) => {
@@ -285,6 +363,16 @@ export default function App() {
         <div className={`mg-app mg-app--${route.pane}`}>
             <header className="mg-app__head">
                 <Heading label="MyGraph" level={1} variant="header-primary" hasNoMargin />
+                <ProjectBar
+                    projects={projectState.projects}
+                    projectId={route.project}
+                    canWrite={projectState.canWrite}
+                    dirty={projectState.dirty}
+                    saving={projectState.saving}
+                    onSwitch={handleSwitchProject}
+                    onSave={handleSaveProject}
+                    onSaveAs={handleSaveProjectAs}
+                />
                 <div className="mg-app__filter-toggle">
                     <Button
                         label="Reload"
@@ -462,6 +550,7 @@ export default function App() {
                             onBulkLayer={handleBulkLayer}
                             onCreateTag={handleCreateTag}
                             reloadKey={reloadKey}
+                            projectId={route.project}
                         />
                     </Panel>
                 </main>

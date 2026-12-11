@@ -1,4 +1,14 @@
-import { ElementDetail, GlobalData, Layer, LayerData, PositionUpdate, Tag, TypesData } from './types'
+import {
+    ElementDetail,
+    GlobalData,
+    Layer,
+    LayerData,
+    ProjectData,
+    ProjectSave,
+    ProjectSummary,
+    Tag,
+    TypesData,
+} from './types'
 
 const BASE = '/api/x_2212197_mygraph/graph'
 
@@ -59,22 +69,33 @@ async function request<T>(path: string, method = 'GET', body?: unknown): Promise
     return payload as T
 }
 
+const projectParam = (project: string) => (project ? `&project=${encodeURIComponent(project)}` : '')
+
 export const api = {
     getLayers: () => request<{ layers: Layer[] }>('/layers'),
 
     /** filter: query fragment from filterQuery(), e.g. "&node_types=..." or "". */
-    getGlobal: (layer: string, span: number, filter = '') =>
+    getGlobal: (layer: string, span: number, filter = '', project = '') =>
         request<GlobalData>(
-            `/global?layer=${encodeURIComponent(layer)}&span=${encodeURIComponent(String(span))}${filter}`,
+            `/global?layer=${encodeURIComponent(layer)}&span=${encodeURIComponent(String(span))}${filter}${projectParam(project)}`,
         ),
 
-    getLayer: (layer: string, filter = '') =>
-        request<LayerData>(`/layer/${encodeURIComponent(layer)}${filter ? `?${filter.slice(1)}` : ''}`),
+    getLayer: (layer: string, filter = '', project = '') =>
+        request<LayerData>(`/layer/${encodeURIComponent(layer)}?x=1${filter}${projectParam(project)}`),
 
-    getElement: (sysId: string) => request<ElementDetail>(`/element/${encodeURIComponent(sysId)}`),
+    getElement: (sysId: string, project = '') =>
+        request<ElementDetail>(`/element/${encodeURIComponent(sysId)}?x=1${projectParam(project)}`),
 
-    savePositions: (positions: PositionUpdate[]) =>
-        request<{ updated: number; errors: string[] }>('/nodes/positions', 'POST', { positions }),
+    getProjects: () => request<{ projects: ProjectSummary[]; can_write: boolean }>('/projects'),
+
+    getProject: (sysId: string) => request<ProjectData>(`/projects/${encodeURIComponent(sysId)}`),
+
+    /** Save as new project: copies positions, collapsed entries and detail fields of copy_from. */
+    createProject: (body: ProjectSave & { name: string; copy_from?: string }) =>
+        request<ProjectData>('/projects', 'POST', body),
+
+    saveProject: (sysId: string, body: ProjectSave) =>
+        request<ProjectData>(`/projects/${encodeURIComponent(sysId)}`, 'PUT', body),
 
     createLink: (a: string, b: string, type?: string) =>
         request<{ sys_id: string; name: string }>('/links', 'POST', type ? { a, b, type } : { a, b }),

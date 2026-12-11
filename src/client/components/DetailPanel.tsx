@@ -1,5 +1,6 @@
 import React, { useEffect, useState } from 'react'
 import { Badge } from '@servicenow/react-components/Badge'
+import { Button } from '@servicenow/react-components/Button'
 import { LabelValueStacked } from '@servicenow/react-components/LabelValueStacked'
 import { Loader } from '@servicenow/react-components/Loader'
 import { TextLink } from '@servicenow/react-components/TextLink'
@@ -21,6 +22,8 @@ interface Props {
     onCreateTag: (name: string) => void
     /** Incremented by the Reload button; reloads the shown record. */
     reloadKey: number
+    /** Active project: its Details and actions configuration decides the fields shown. */
+    projectId: string
 }
 
 const TYPE_LABEL: Record<ElementKind, string> = {
@@ -37,7 +40,7 @@ const COUNT_LABEL: Record<ElementKind, string> = {
 
 /** Record details for a single selection, bulk actions for a multi selection. */
 export default function DetailPanel(props: Props) {
-    const { selection, onError, reloadKey } = props
+    const { selection, onError, reloadKey, projectId } = props
     const [detail, setDetail] = useState<ElementDetail | null>(null)
     const [loading, setLoading] = useState(false)
     const single = selection.length === 1 ? selection[0].sysId : ''
@@ -49,7 +52,7 @@ export default function DetailPanel(props: Props) {
         }
         let cancelled = false
         setLoading(true)
-        api.getElement(single)
+        api.getElement(single, projectId)
             .then(result => {
                 if (!cancelled) setDetail(result)
             })
@@ -62,7 +65,7 @@ export default function DetailPanel(props: Props) {
         return () => {
             cancelled = true
         }
-    }, [single, reloadKey, onError])
+    }, [single, reloadKey, projectId, onError])
 
     if (selection.length === 0) {
         return (
@@ -77,11 +80,20 @@ export default function DetailPanel(props: Props) {
         if (loading) return <Loader label="Loading record…" size="md" announceLabel />
         if (!detail) return <p className="mg-muted">No record information available.</p>
 
-        const fieldKeys = Object.keys(detail.fields || {})
-        const items = [
-            { label: 'Element', value: TYPE_LABEL[detail.type] || detail.sys_class_name },
+        const configured = detail.configured && detail.configured.length > 0 ? detail.configured : null
+        const fieldKeys = configured ? [] : Object.keys(detail.fields || {})
+        const elementLabel = TYPE_LABEL[detail.type] || detail.sys_class_name
+        const head = [
+            {
+                label: 'Element',
+                value:
+                    detail.table_label && detail.table_label !== elementLabel
+                        ? `${elementLabel} (${detail.table_label})`
+                        : elementLabel,
+            },
             { label: 'Name', value: detail.name || '—' },
         ]
+        const items = (configured ? [] : head)
             .concat(
                 fieldKeys.map(key => ({
                     label: key,
@@ -112,6 +124,38 @@ export default function DetailPanel(props: Props) {
 
         return (
             <div className="mg-stack">
+                {configured ? (
+                    <>
+                        <LabelValueStacked items={head} align="vertical" size="sm" />
+                        <dl className="mg-fields" aria-label="Configured fields">
+                            {configured.map(item => (
+                                <div key={item.field} className="mg-fields__item">
+                                    <dt className="mg-fields__label">{item.label}</dt>
+                                    <dd className="mg-fields__value">
+                                        {item.kind === 'url' ? (
+                                            item.value ? (
+                                                <Button
+                                                    label="Link"
+                                                    size="sm"
+                                                    variant="secondary"
+                                                    icon="open-link-right-outline"
+                                                    tooltipContent={item.value}
+                                                    onClicked={() =>
+                                                        window.open(item.value, '_blank', 'noopener,noreferrer')
+                                                    }
+                                                />
+                                            ) : (
+                                                '—'
+                                            )
+                                        ) : (
+                                            item.value || '—'
+                                        )}
+                                    </dd>
+                                </div>
+                            ))}
+                        </dl>
+                    </>
+                ) : null}
                 <LabelValueStacked items={items} align="vertical" size="sm" />
                 <TextLink
                     label="Open record"

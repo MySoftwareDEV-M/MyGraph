@@ -11,6 +11,7 @@ export function useGraphData(
     span: number,
     layerId: string,
     filter: string,
+    project: string,
     onError: (error: unknown) => void,
 ) {
     const [layers, setLayers] = useState<Layer[]>([])
@@ -58,7 +59,7 @@ export function useGraphData(
         }
         let cancelled = false
         setGlobalLoading(true)
-        api.getGlobal(startLayer, span, filter)
+        api.getGlobal(startLayer, span, filter, project)
             .then((result) => {
                 if (!cancelled) setGlobalData(result)
             })
@@ -71,7 +72,7 @@ export function useGraphData(
         return () => {
             cancelled = true
         }
-    }, [startLayer, span, filter, ticks.global, onError])
+    }, [startLayer, span, filter, project, ticks.global, onError])
 
     useEffect(() => {
         if (!layerId) {
@@ -80,7 +81,7 @@ export function useGraphData(
         }
         let cancelled = false
         setLayerLoading(true)
-        api.getLayer(layerId, filter)
+        api.getLayer(layerId, filter, project)
             .then((result) => {
                 if (!cancelled) setLayerData(result)
             })
@@ -93,7 +94,7 @@ export function useGraphData(
         return () => {
             cancelled = true
         }
-    }, [layerId, filter, ticks.layer, onError])
+    }, [layerId, filter, project, ticks.layer, onError])
 
     return {
         layers,

@@ -1,4 +1,4 @@
-import { Table, FloatColumn, ReferenceColumn } from '@servicenow/sdk/core'
+import { Table, ReferenceColumn } from '@servicenow/sdk/core'
 
 export const x_2212197_mygraph_node = Table({
     actions: {
@@ -38,14 +38,6 @@ export const x_2212197_mygraph_node = Table({
             useReferenceQualifier: 'advanced',
             referenceQual: 'javascript:new x_2212197_mygraph.MyGraphTypes().typeQualifier(current)',
             hint: 'Determines how the element is displayed. Maintained under MyGraph > Node Types.',
-        }),
-        pos_x: FloatColumn({
-            default: '0',
-            label: 'Position X',
-        }),
-        pos_y: FloatColumn({
-            default: '0',
-            label: 'Position Y',
         }),
         layer: ReferenceColumn({
             cascadeRule: 'delete',

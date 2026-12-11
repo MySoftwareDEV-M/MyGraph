@@ -18,6 +18,8 @@ export interface GlobalNode {
     layer: string
     pos_x: number
     pos_y: number
+    /** True when the project has no position for the node yet (placed in a grid by the server). */
+    auto?: boolean
     type: string
 }
 
@@ -65,6 +67,7 @@ export interface LayerNode {
     pos_y: number
     type: string
     entries: NodeEntry[]
+    auto?: boolean
 }
 
 export interface LayerLink {
@@ -100,9 +103,22 @@ export interface Tag {
     color: string
 }
 
+/** A field configured for "Details and actions" in the project. */
+export interface DetailItem {
+    field: string
+    label: string
+    /** url: shown as a "Link" button that opens a new tab. */
+    kind: 'url' | 'text'
+    value: string
+}
+
 export interface ElementDetail {
     sys_id: string
+    /** Most specific table of the record (may extend Node / Node Entry / Link). */
     sys_class_name: string
+    table_label?: string
+    /** Fields configured in the project; null when none apply (default fields are shown). */
+    configured?: DetailItem[] | null
     type: ElementKind
     name: string
     fields: Record<string, any>
@@ -113,6 +129,35 @@ export interface ElementDetail {
         sys_updated_on: string
         sys_updated_by: string
     }
+}
+
+export interface ProjectSummary {
+    sys_id: string
+    name: string
+    description: string
+}
+
+/** Saved view configuration of a project (stored as JSON). */
+export interface ProjectConfig {
+    start?: string
+    layer?: string
+    span?: number
+    pane?: string
+    filter?: Record<string, string[]>
+    layerViewport?: { scale: number; tx: number; ty: number }
+    globalViewport?: { scale: number; pans: Record<string, { tx: number; ty: number }> }
+}
+
+export interface ProjectData extends ProjectSummary {
+    config: ProjectConfig
+    collapsed: string[]
+    can_write: boolean
+}
+
+export interface ProjectSave {
+    config: ProjectConfig
+    positions: PositionUpdate[]
+    collapsed: string[]
 }
 
 export interface PositionUpdate {

@@ -94,5 +94,12 @@ export function useGlobalViewport() {
 
     const reset = useCallback(() => commit(INITIAL), [commit])
 
-    return { scale: state.scale, panOf, frameRef, zoom, panBy, reset }
+    /** Restores a saved state (e.g. from a project). */
+    const set = useCallback(
+        (next: State | undefined) =>
+            commit(next && next.scale > 0 ? { scale: next.scale, pans: next.pans || {} } : INITIAL),
+        [commit],
+    )
+
+    return { scale: state.scale, pans: state.pans, panOf, frameRef, zoom, panBy, reset, set }
 }
