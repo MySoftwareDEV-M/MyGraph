@@ -1,12 +1,10 @@
 import React, { useEffect, useState } from 'react'
 import { Badge } from '@servicenow/react-components/Badge'
 import { Button } from '@servicenow/react-components/Button'
-import { LabelValueStacked } from '@servicenow/react-components/LabelValueStacked'
 import { Loader } from '@servicenow/react-components/Loader'
 import { TextLink } from '@servicenow/react-components/TextLink'
 import { api } from '../services/api'
 import { ElementDetail, ElementKind, Layer, Selected, Tag } from '../services/types'
-import { text } from '../utils/fields'
 import { countByKind } from '../utils/selection'
 import BulkActions from './BulkActions'
 import { ConfirmRequest } from './ConfirmDialog'
@@ -24,12 +22,6 @@ interface Props {
     reloadKey: number
     /** Active project: its Details and actions configuration decides the fields shown. */
     projectId: string
-}
-
-const TYPE_LABEL: Record<ElementKind, string> = {
-    node: 'Node',
-    node_entry: 'Node Entry',
-    link: 'Link',
 }
 
 const COUNT_LABEL: Record<ElementKind, string> = {
@@ -80,83 +72,41 @@ export default function DetailPanel(props: Props) {
         if (loading) return <Loader label="Loading record…" size="md" announceLabel />
         if (!detail) return <p className="mg-muted">No record information available.</p>
 
-        const configured = detail.configured && detail.configured.length > 0 ? detail.configured : null
-        const fieldKeys = configured ? [] : Object.keys(detail.fields || {})
-        const elementLabel = TYPE_LABEL[detail.type] || detail.sys_class_name
-        const head = [
-            {
-                label: 'Element',
-                value:
-                    detail.table_label && detail.table_label !== elementLabel
-                        ? `${elementLabel} (${detail.table_label})`
-                        : elementLabel,
-            },
-            { label: 'Name', value: detail.name || '—' },
-        ]
-        const items = (configured ? [] : head)
-            .concat(
-                fieldKeys.map(key => ({
-                    label: key,
-                    value: text(detail.fields[key]) || '—',
-                })),
-            )
-            .concat([
-                {
-                    label: 'Tags',
-                    value:
-                        detail.tags && detail.tags.length > 0
-                            ? detail.tags.map(tag => tag.name).join(', ')
-                            : '—',
-                },
-                {
-                    label: 'Created',
-                    value: `${text(detail.audit.sys_created_on)} · ${text(
-                        detail.audit.sys_created_by,
-                    )}`,
-                },
-                {
-                    label: 'Updated',
-                    value: `${text(detail.audit.sys_updated_on)} · ${text(
-                        detail.audit.sys_updated_by,
-                    )}`,
-                },
-            ])
+        // Only the fields configured in the project's Detail Fields; without any, just the name.
+        const configured =
+            detail.configured && detail.configured.length > 0
+                ? detail.configured
+                : [{ field: 'name', label: 'Name', kind: 'text' as const, value: detail.name }]
 
         return (
             <div className="mg-stack">
-                {configured ? (
-                    <>
-                        <LabelValueStacked items={head} align="vertical" size="sm" />
-                        <dl className="mg-fields" aria-label="Configured fields">
-                            {configured.map(item => (
-                                <div key={item.field} className="mg-fields__item">
-                                    <dt className="mg-fields__label">{item.label}</dt>
-                                    <dd className="mg-fields__value">
-                                        {item.kind === 'url' ? (
-                                            item.value ? (
-                                                <Button
-                                                    label="Link"
-                                                    size="sm"
-                                                    variant="secondary"
-                                                    icon="open-link-right-outline"
-                                                    tooltipContent={item.value}
-                                                    onClicked={() =>
-                                                        window.open(item.value, '_blank', 'noopener,noreferrer')
-                                                    }
-                                                />
-                                            ) : (
-                                                '—'
-                                            )
-                                        ) : (
-                                            item.value || '—'
-                                        )}
-                                    </dd>
-                                </div>
-                            ))}
-                        </dl>
-                    </>
-                ) : null}
-                <LabelValueStacked items={items} align="vertical" size="sm" />
+                <dl className="mg-fields" aria-label="Fields">
+                    {configured.map(item => (
+                        <div key={item.field} className="mg-fields__item">
+                            <dt className="mg-fields__label">{item.label}</dt>
+                            <dd className="mg-fields__value">
+                                {item.kind === 'url' ? (
+                                    item.value ? (
+                                        <Button
+                                            label="Link"
+                                            size="sm"
+                                            variant="secondary"
+                                            icon="open-link-right-outline"
+                                            tooltipContent={item.value}
+                                            onClicked={() =>
+                                                window.open(item.value, '_blank', 'noopener,noreferrer')
+                                            }
+                                        />
+                                    ) : (
+                                        '—'
+                                    )
+                                ) : (
+                                    item.value || '—'
+                                )}
+                            </dd>
+                        </div>
+                    ))}
+                </dl>
                 <TextLink
                     label="Open record"
                     href={`/${detail.sys_class_name}.do?sys_id=${detail.sys_id}`}
