@@ -25,6 +25,7 @@ import {
     visibleRows,
 } from '../utils/layout'
 import { applyClick, idsOfKind, mergeSelection } from '../utils/selection'
+import { DisplayNode, buildCollapsedView } from '../utils/collapse'
 import LayerLinks from './LayerLinks'
 import LayerNodeShape from './LayerNodeShape'
 import { LinkMarkers } from './TypeShapes'
@@ -49,6 +50,9 @@ interface Props {
     onReassignLink: (linkSysId: string, end: 'a' | 'b', target: string) => void
     onJumpToStub: (stub: LayerStub) => void
     onDeleteRequest: () => void
+    /** Parent entries that are collapsed (entry sys_id -> true). */
+    collapsed: Record<string, boolean>
+    onToggleCollapse: (entrySysId: string) => void
 }
 
 const STEP = 8
@@ -67,6 +71,8 @@ export default function LayerView({
     onReassignLink,
     onJumpToStub,
     onDeleteRequest,
+    collapsed,
+    onToggleCollapse,
 }: Props) {
     const svgRef = useRef<SVGSVGElement | null>(null)
     const [overrides, setOverrides] = useState<Record<string, Point>>({})
@@ -110,38 +116,59 @@ export default function LayerView({
         setScrolls({})
     }, [data.layer.sys_id])
 
+    // Rows, links and stubs after collapsing parent entries; everything below
+    // works on the shown rows only, so a collapsed subtree costs nothing.
+    const shown = useMemo(() => buildCollapsedView(data, collapsed), [data, collapsed])
+    const nodes: DisplayNode[] = shown.nodes
+
+    // Collapsing makes nodes shorter: keep their scroll offsets inside the new range.
+    useEffect(() => {
+        setScrolls(current => {
+            let changed = false
+            const next: Record<string, number> = {}
+            nodes.forEach(node => {
+                const value = current[node.sys_id]
+                if (value === undefined) return
+                const limited = Math.min(value, maxScroll(node.entries.length))
+                if (limited !== value) changed = true
+                next[node.sys_id] = limited
+            })
+            return changed ? next : current
+        })
+    }, [nodes])
+
     // Built once per loaded layer: independent of drag and scroll state.
     const base = useMemo(() => buildBasePositions(data.nodes), [data.nodes])
-    const slots = useMemo(() => buildEntrySlots(data.nodes), [data.nodes])
+    const slots = useMemo(() => buildEntrySlots(nodes), [nodes])
     const anchoredEntries = useMemo(() => {
         const ids: Record<string, boolean> = {}
-        data.links.forEach(link => {
-            if (slots[link.a]) ids[link.a] = true
-            if (slots[link.b]) ids[link.b] = true
+        shown.links.forEach(drawn => {
+            if (slots[drawn.link.a]) ids[drawn.link.a] = true
+            if (slots[drawn.link.b]) ids[drawn.link.b] = true
         })
-        data.stubs.forEach(stub => {
+        shown.stubs.forEach(stub => {
             if (slots[stub.element]) ids[stub.element] = true
         })
         return Object.keys(ids)
-    }, [data.links, data.stubs, slots])
+    }, [shown, slots])
 
     // Rebuilt on every drag step: cost depends on nodes and linked entries only.
     const index = useMemo(
-        () => buildLayerIndex(data.nodes, base, overrides, scrolls, slots, anchoredEntries),
-        [data.nodes, base, overrides, scrolls, slots, anchoredEntries],
+        () => buildLayerIndex(nodes, base, overrides, scrolls, slots, anchoredEntries),
+        [nodes, base, overrides, scrolls, slots, anchoredEntries],
     )
 
     const entryCounts = useMemo(() => {
         const counts: Record<string, number> = {}
-        data.nodes.forEach(node => {
+        nodes.forEach(node => {
             counts[node.sys_id] = node.entries.length
         })
         return counts
-    }, [data.nodes])
+    }, [nodes])
 
     const contentWidth = Math.max(
         720,
-        data.nodes.reduce(
+        nodes.reduce(
             (max, node) => Math.max(max, (index.positions[node.sys_id] || { x: 0 }).x + NODE_W),
             0,
         ) +
@@ -318,7 +345,7 @@ export default function LayerView({
                 const area = rectFromPoints(active.x0, active.y0, active.x1, active.y1)
                 const hits: Selected[] = []
                 if (area.width > 3 || area.height > 3) {
-                    data.nodes.forEach(node => {
+                    nodes.forEach(node => {
                         const position = index.positions[node.sys_id]
                         if (!position) return
                         const nodeRect = {
@@ -345,14 +372,14 @@ export default function LayerView({
                             }
                         }
                     })
-                    data.links.forEach(link => {
-                        const a = index.anchors[link.a]
-                        const b = index.anchors[link.b]
+                    shown.links.forEach(drawn => {
+                        const a = index.anchors[drawn.link.a]
+                        const b = index.anchors[drawn.link.b]
                         if (!a || !b) return
                         const midX = (a.rightX + b.leftX) / 2
                         const midY = (a.y + b.y) / 2
                         if (pointInRect(midX, midY, area)) {
-                            hits.push({ sysId: link.sys_id, kind: 'link' })
+                            drawn.ids.forEach(id => hits.push({ sysId: id, kind: 'link' }))
                         }
                     })
                     onSelectionChange(mergeSelection(selectionRef.current, hits, active.additive))
@@ -382,8 +409,8 @@ export default function LayerView({
     }, [
         interaction.kind,
         canvas,
-        data.links,
-        data.nodes,
+        shown,
+        nodes,
         index,
         onCreateLink,
         onReassignLink,
@@ -401,13 +428,16 @@ export default function LayerView({
         connectorMouseDown: handleConnectorMouseDown,
         select: selectElement,
         scroll: scrollNode,
+        toggle: onToggleCollapse,
     })
     handlersRef.current = {
         elementMouseDown: handleElementMouseDown,
         connectorMouseDown: handleConnectorMouseDown,
         select: selectElement,
         scroll: scrollNode,
+        toggle: onToggleCollapse,
     }
+    const stableToggle = useCallback((entrySysId: string) => handlersRef.current.toggle(entrySysId), [])
     const stableElementMouseDown = useCallback(
         (event: React.MouseEvent, id: string, kind: ElementKind) =>
             handlersRef.current.elementMouseDown(event, id, kind),
@@ -509,12 +539,8 @@ export default function LayerView({
               ? (() => {
                     const link = data.links.filter(item => item.sys_id === interaction.linkId)[0]
                     if (!link) return null
-                    const fixed = anchorOf(
-                        index,
-                        slots,
-                        scrolls,
-                        interaction.end === 'a' ? link.b : link.a,
-                    )
+                    const fixedId = interaction.end === 'a' ? link.b : link.a
+                    const fixed = anchorOf(index, slots, scrolls, shown.redirect[fixedId] || fixedId)
                     if (!fixed) return null
                     return curve(fixed.rightX, fixed.y, interaction.x, interaction.y)
                 })()
@@ -527,7 +553,7 @@ export default function LayerView({
         width: size.width / canvas.viewport.scale + CULL_MARGIN * 2,
         height: size.height / canvas.viewport.scale + CULL_MARGIN * 2,
     }
-    const isInView = (node: LayerData['nodes'][number]) => {
+    const isInView = (node: DisplayNode) => {
         const position = index.positions[node.sys_id]
         if (!position) return false
         if (size.width === 0) return true
@@ -548,7 +574,7 @@ export default function LayerView({
             className="mg-svg mg-svg--canvas"
             role="group"
             tabIndex={0}
-            aria-label={`Layer View: layer ${data.layer.name}, ${data.nodes.length} nodes`}
+            aria-label={`Layer View: layer ${data.layer.name}, ${nodes.length} nodes`}
             onKeyDown={handleCanvasKeyDown}
         >
             <defs>
@@ -576,17 +602,27 @@ export default function LayerView({
                 transform={`translate(${canvas.viewport.tx}, ${canvas.viewport.ty}) scale(${canvas.viewport.scale})`}
             >
                 <LayerLinks
-                    links={data.links}
-                    stubs={data.stubs}
+                    links={shown.links}
+                    stubs={shown.stubs}
                     index={index}
                     selection={selection}
                     linkTypes={types.links}
                     stubX={stubX}
-                    onSelectLink={(id, additive) => selectElement(id, 'link', additive)}
+                    onSelectLinks={(ids, additive) =>
+                        ids.length === 1
+                            ? selectElement(ids[0], 'link', additive)
+                            : onSelectionChange(
+                                  mergeSelection(
+                                      selectionRef.current,
+                                      ids.map(id => ({ sysId: id, kind: 'link' as ElementKind })),
+                                      additive,
+                                  ),
+                              )
+                    }
                     onEndpointMouseDown={handleEndpointMouseDown}
                     onJumpToStub={onJumpToStub}
                 />
-                {data.nodes.filter(isInView).map(node => (
+                {nodes.filter(isInView).map(node => (
                     <LayerNodeShape
                         key={node.sys_id}
                         node={node}
@@ -599,6 +635,7 @@ export default function LayerView({
                         onConnectorMouseDown={stableConnectorMouseDown}
                         onSelect={stableSelect}
                         onScroll={stableScroll}
+                        onToggle={stableToggle}
                     />
                 ))}
                 {preview ? <path className="mg-link__preview" d={preview} /> : null}

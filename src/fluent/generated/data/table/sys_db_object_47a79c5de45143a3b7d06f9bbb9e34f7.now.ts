@@ -16,6 +16,11 @@ export const x_2212197_mygraph_node_entry = Table({
     extensible: true,
     index: [
         {
+            name: 'index_parent',
+            unique: false,
+            element: 'parent',
+        },
+        {
             name: 'index_type',
             unique: false,
             element: 'type',
@@ -47,6 +52,14 @@ export const x_2212197_mygraph_node_entry = Table({
         order: IntegerColumn({
             default: '100',
             mandatory: true,
+        }),
+        parent: ReferenceColumn({
+            label: 'Parent',
+            referenceTable: 'x_2212197_mygraph_node_entry',
+            cascadeRule: 'clear',
+            useReferenceQualifier: 'advanced',
+            referenceQual: "javascript:'node=' + current.node + '^sys_id!=' + current.sys_id",
+            hint: 'Parent entry in the same node. A parent can be collapsed in the Layer View.',
         }),
     },
 })

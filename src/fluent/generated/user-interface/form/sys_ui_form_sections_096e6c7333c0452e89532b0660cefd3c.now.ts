@@ -19,6 +19,10 @@ Form({
                             type: 'table_field',
                         },
                         {
+                            field: 'parent',
+                            type: 'table_field',
+                        },
+                        {
                             field: 'type',
                             type: 'table_field',
                         },

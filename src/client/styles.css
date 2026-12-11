@@ -395,6 +395,42 @@ main {
     pointer-events: none;
 }
 
+/* Parent / child entries */
+.mg-row__toggle {
+    cursor: pointer;
+}
+
+.mg-row__toggle-hit {
+    fill: transparent;
+}
+
+.mg-row__toggle-icon {
+    fill: var(--mg-color-text-muted, var(--mg-color-text));
+}
+
+.mg-row__toggle:hover .mg-row__toggle-icon {
+    fill: var(--mg-color-text);
+}
+
+.mg-row__hidden {
+    fill: var(--mg-color-text-muted, var(--mg-color-text));
+    font-size: var(--mg-font-xs, 11px);
+}
+
+/* Links bundled onto a collapsed parent entry */
+.mg-link__count circle {
+    fill: var(--mg-color-surface-card, #fff);
+    stroke: currentColor;
+    stroke-width: 1;
+}
+
+.mg-link__count text {
+    fill: var(--mg-color-text);
+    font-size: var(--mg-font-xs, 11px);
+    font-weight: 600;
+    pointer-events: none;
+}
+
 .mg-edge__count {
     fill: var(--mg-color-text);
     font-size: var(--mg-font-sm);

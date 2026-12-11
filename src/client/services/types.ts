@@ -51,6 +51,11 @@ export interface NodeEntry {
     name: string
     order: number
     type: string
+    /** Parent entry in the same node, '' for top-level entries. */
+    parent: string
+    /** Nesting level, 0 = top level. Entries arrive in tree order (depth first). */
+    depth: number
+    has_children: boolean
 }
 
 export interface LayerNode {

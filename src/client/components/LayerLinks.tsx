@@ -1,18 +1,21 @@
 import React from 'react'
-import { LayerLink, LayerStub, LinkType, Selected } from '../services/types'
+import { LayerStub, LinkType, Selected } from '../services/types'
 import { LayerIndex, endpoints } from '../utils/anchors'
 import { STUB_LEN, curve } from '../utils/layout'
+import { DisplayLink } from '../utils/collapse'
 import { isSelected } from '../utils/selection'
 import { join, markerId, strokeClasses } from '../utils/typeStyles'
 
 interface Props {
-    links: LayerLink[]
+    /** Drawn links: single links, or bundles onto collapsed parent entries. */
+    links: DisplayLink[]
     stubs: LayerStub[]
     index: LayerIndex
     selection: Selected[]
     linkTypes: Record<string, LinkType>
     stubX: number
-    onSelectLink: (linkSysId: string, additive: boolean) => void
+    /** Selects the given links (all links of a bundle at once). */
+    onSelectLinks: (linkSysIds: string[], additive: boolean) => void
     onEndpointMouseDown: (event: React.MouseEvent, linkSysId: string, end: 'a' | 'b') => void
     onJumpToStub: (stub: LayerStub) => void
 }
@@ -25,44 +28,47 @@ export default function LayerLinks({
     selection,
     linkTypes,
     stubX,
-    onSelectLink,
+    onSelectLinks,
     onEndpointMouseDown,
     onJumpToStub,
 }: Props) {
     return (
         <g>
-            {links.map(link => {
+            {links.map(drawn => {
+                const link = drawn.link
                 const a = index.anchors[link.a]
                 const b = index.anchors[link.b]
                 if (!a || !b) return null
                 const { from, to, dir } = endpoints(a, b)
                 const path = curve(from.x, from.y, to.x, to.y, dir, dir)
-                const selected = isSelected(selection, link.sys_id)
+                const count = drawn.ids.length
+                const selected = drawn.ids.some(id => isSelected(selection, id))
+                const label = count > 1 ? `${count} links (collapsed entries)` : link.name
                 const type = linkTypes[link.type]
                 const start = type ? markerId(type.arrow_start, type.stroke_color) : ''
                 const end = type ? markerId(type.arrow_end, type.stroke_color) : ''
                 return (
-                    <g key={link.sys_id}>
+                    <g key={drawn.key}>
                         <g
-                            data-el-id={link.sys_id}
-                            data-el-kind="link"
+                            data-el-id={drawn.redirected ? undefined : link.sys_id}
+                            data-el-kind={drawn.redirected ? undefined : 'link'}
                             className="mg-focusable"
                             role="button"
                             tabIndex={0}
                             aria-pressed={selected}
-                            aria-label={`Link ${link.name}`}
+                            aria-label={`Link ${label}`}
                             onMouseDown={event => {
                                 event.stopPropagation()
-                                onSelectLink(link.sys_id, event.ctrlKey || event.metaKey)
+                                onSelectLinks(drawn.ids, event.ctrlKey || event.metaKey)
                             }}
                             onKeyDown={event => {
                                 if (event.key === 'Enter' || event.key === ' ') {
                                     event.preventDefault()
-                                    onSelectLink(link.sys_id, event.ctrlKey || event.metaKey)
+                                    onSelectLinks(drawn.ids, event.ctrlKey || event.metaKey)
                                 }
                             }}
                         >
-                            <title>{link.name}</title>
+                            <title>{label}</title>
                             <path
                                 className="mg-link__hit"
                                 d={path}
@@ -72,13 +78,22 @@ export default function LayerLinks({
                                     'mg-link',
                                     strokeClasses(type),
                                     selected ? 'mg-link--selected' : '',
+                                    drawn.redirected ? 'mg-link--bundled' : '',
                                 )}
                                 d={path}
                                 markerStart={start ? `url(#${start})` : undefined}
                                 markerEnd={end ? `url(#${end})` : undefined}
                             />
                         </g>
-                        {selected ? (
+                        {count > 1 ? (
+                            <g className="mg-link__count" role="presentation">
+                                <circle cx={(from.x + to.x) / 2} cy={(from.y + to.y) / 2} r={8} />
+                                <text x={(from.x + to.x) / 2} y={(from.y + to.y) / 2 + 3.5} textAnchor="middle">
+                                    {count}
+                                </text>
+                            </g>
+                        ) : null}
+                        {selected && !drawn.redirected ? (
                             <g>
                                 <circle
                                     className="mg-endpoint"

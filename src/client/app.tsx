@@ -48,6 +48,16 @@ export default function App() {
     const [confirmRequest, setConfirmRequest] = useState<ConfirmRequest | null>(null)
     // Incremented by the Reload button: reloads types, tags, layers, both views and the details.
     const [reloadKey, setReloadKey] = useState(0)
+    // Collapsed parent entries (entry sys_id -> true); kept while the page is open.
+    const [collapsed, setCollapsed] = useState<Record<string, boolean>>({})
+    const toggleCollapse = useCallback((entrySysId: string) => {
+        setCollapsed(current => {
+            const next = { ...current }
+            if (next[entrySysId]) delete next[entrySysId]
+            else next[entrySysId] = true
+            return next
+        })
+    }, [])
     const canvas = useViewport()
     const globalViewport = useGlobalViewport()
 
@@ -422,6 +432,8 @@ export default function App() {
                                     onReassignLink={handleReassignLink}
                                     onJumpToStub={handleLayerStub}
                                     onDeleteRequest={handleDeleteLinks}
+                                    collapsed={collapsed}
+                                    onToggleCollapse={toggleCollapse}
                                 />
                             ) : layerData ? (
                                 <p className="mg-muted" role="status">

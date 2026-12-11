@@ -1,6 +1,7 @@
 import React from 'react'
-import { ElementKind, EntryType, LayerNode, NodeType, Selected } from '../services/types'
+import { ElementKind, EntryType, NodeType, Selected } from '../services/types'
 import { Point } from '../utils/anchors'
+import { DisplayNode } from '../utils/collapse'
 import { HEAD_H, NODE_W, ROW_H, bodyHeight, maxScroll, visibleRows } from '../utils/layout'
 import { isSelected } from '../utils/selection'
 import { fillClass, join, strokeClasses, textClasses, textInset } from '../utils/typeStyles'
@@ -9,7 +10,8 @@ import { ShapeOutline } from './TypeShapes'
 interface Props {
     /** React list key; declared because the client build checks props structurally. */
     key?: string
-    node: LayerNode
+    /** Node with the entry rows left after collapsing. */
+    node: DisplayNode
     position: Point
     scroll: number
     selection: Selected[]
@@ -21,7 +23,13 @@ interface Props {
     onConnectorMouseDown: (event: React.MouseEvent, id: string, kind: ElementKind) => void
     onSelect: (id: string, kind: ElementKind, additive: boolean) => void
     onScroll: (nodeSysId: string, delta: number) => void
+    /** Collapses or expands a parent entry. */
+    onToggle: (entrySysId: string) => void
 }
+
+/** Indentation per nesting level of an entry row; deeper levels are capped. */
+const INDENT = 12
+const MAX_INDENT_LEVELS = 6
 
 /**
  * One expanded node: head with the node name plus its entries as rows. Only the
@@ -39,6 +47,7 @@ function LayerNodeShape({
     onConnectorMouseDown,
     onSelect,
     onScroll,
+    onToggle,
 }: Props) {
     const count = node.entries.length
     const bodyH = bodyHeight(count)
@@ -47,6 +56,8 @@ function LayerNodeShape({
     const nodeSelected = isSelected(selection, node.sys_id)
     const bodyTop = position.y + HEAD_H
     const rows = visibleRows(count, scroll)
+    // Rows get a toggle column only when the node has nested entries.
+    const tree = node.entries.some(entry => entry.has_children || entry.depth > 0)
 
     const keySelect = (event: React.KeyboardEvent, id: string, kind: ElementKind) => {
         if (event.key === 'Enter' || event.key === ' ') {
@@ -146,6 +157,11 @@ function LayerNodeShape({
                                 const entryType = entryTypes[entry.type]
                                 const rowShape = entryType && entryType.shape
                                 const inset = rowShape && rowShape !== 'rectangle' ? 2 : 0
+                                const indent = Math.min(entry.depth, MAX_INDENT_LEVELS) * INDENT
+                                const toggleX = position.x + 8 + indent
+                                const labelX = tree
+                                    ? toggleX + 10
+                                    : position.x + (rowShape === 'pill' ? ROW_H / 2 + 6 : 14)
                                 return (
                                     <g
                                         key={entry.sys_id}
@@ -155,13 +171,30 @@ function LayerNodeShape({
                                         role="button"
                                         tabIndex={0}
                                         aria-pressed={entrySelected}
-                                        aria-label={`Node Entry ${entry.name} in ${node.name}`}
+                                        aria-label={`Node Entry ${entry.name} in ${node.name}${
+                                            entry.has_children
+                                                ? entry.collapsed
+                                                    ? `, collapsed, ${entry.hidden} hidden`
+                                                    : ', expanded'
+                                                : ''
+                                        }`}
+                                        aria-expanded={entry.has_children ? !entry.collapsed : undefined}
                                         onMouseDown={event =>
                                             onElementMouseDown(event, entry.sys_id, 'node_entry')
                                         }
-                                        onKeyDown={event =>
+                                        onKeyDown={event => {
+                                            if (
+                                                entry.has_children &&
+                                                ((event.key === 'ArrowLeft' && !entry.collapsed) ||
+                                                    (event.key === 'ArrowRight' && entry.collapsed))
+                                            ) {
+                                                event.preventDefault()
+                                                event.stopPropagation()
+                                                onToggle(entry.sys_id)
+                                                return
+                                            }
                                             keySelect(event, entry.sys_id, 'node_entry')
-                                        }
+                                        }}
                                     >
                                         <title>{entry.name}</title>
                                         <ShapeOutline
@@ -177,13 +210,50 @@ function LayerNodeShape({
                                             width={NODE_W - inset * 2}
                                             height={ROW_H - inset}
                                         />
+                                        {entry.has_children ? (
+                                            <g
+                                                className="mg-row__toggle"
+                                                role="button"
+                                                aria-label={`${entry.collapsed ? 'Expand' : 'Collapse'} ${entry.name}`}
+                                                onMouseDown={event => {
+                                                    event.stopPropagation()
+                                                    if (event.button === 0) onToggle(entry.sys_id)
+                                                }}
+                                            >
+                                                <rect
+                                                    className="mg-row__toggle-hit"
+                                                    x={toggleX - 5}
+                                                    y={rowY + 3}
+                                                    width={12}
+                                                    height={ROW_H - 6}
+                                                />
+                                                <path
+                                                    className="mg-row__toggle-icon"
+                                                    d={
+                                                        entry.collapsed
+                                                            ? `M ${toggleX - 2} ${rowY + ROW_H / 2 - 4} l 5 4 l -5 4 z`
+                                                            : `M ${toggleX - 3} ${rowY + ROW_H / 2 - 2} l 8 0 l -4 5 z`
+                                                    }
+                                                />
+                                            </g>
+                                        ) : null}
                                         <text
                                             className={join('mg-row__label', textClasses(entryType))}
-                                            x={position.x + (rowShape === 'pill' ? ROW_H / 2 + 6 : 14)}
+                                            x={labelX}
                                             y={rowY + ROW_H / 2 + 4}
                                         >
                                             {entry.name}
                                         </text>
+                                        {entry.collapsed && entry.hidden > 0 ? (
+                                            <text
+                                                className="mg-row__hidden"
+                                                x={position.x + NODE_W - 18}
+                                                y={rowY + ROW_H / 2 + 4}
+                                                textAnchor="end"
+                                            >
+                                                {`+${entry.hidden}`}
+                                            </text>
+                                        ) : null}
                                         <circle
                                             className="mg-connector mg-connector--row"
                                             cx={position.x + NODE_W - 9}

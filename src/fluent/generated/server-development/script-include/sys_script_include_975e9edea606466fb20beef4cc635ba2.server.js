@@ -483,11 +483,12 @@ MyGraphService.prototype = {
                 name: self._str(gr.getValue('name')),
                 order: self._int(gr.getValue('order')),
                 type: self._str(gr.getValue('type')),
+                parent: self._str(gr.getValue('parent')),
             });
             elementClass[entryId] = self.TABLE_ENTRY;
         }, this._elementCondition(filter.entry_types, filter.entry_tags));
         for (var n = 0; n < nodes.length; n++) {
-            nodes[n].entries.sort(this._byOrderThenName);
+            nodes[n].entries = this._treeOrder(nodes[n].entries);
         }
 
         /* --- links touching this layer: one query instead of IN chunks over all entries --- */
@@ -1182,6 +1183,59 @@ MyGraphService.prototype = {
         };
     },
 
+    /**
+     * Sorts the entries of one node into tree order (depth first, siblings by
+     * order then name) and sets depth and has_children. An entry whose parent is
+     * not among the given entries (e.g. filtered out) is shown on the top level.
+     */
+    _treeOrder: function (entries) {
+        var byId = {};
+        var i;
+        for (i = 0; i < entries.length; i++) {
+            byId[entries[i].sys_id] = entries[i];
+        }
+        var children = {};
+        var roots = [];
+        for (i = 0; i < entries.length; i++) {
+            var entry = entries[i];
+            if (entry.parent && byId[entry.parent] && entry.parent !== entry.sys_id) {
+                (children[entry.parent] = children[entry.parent] || []).push(entry);
+            } else {
+                roots.push(entry);
+            }
+        }
+        var result = [];
+        var placed = {};
+        var self = this;
+        var visit = function (list, depth) {
+            list.sort(self._byOrderThenName);
+            for (var v = 0; v < list.length; v++) {
+                var item = list[v];
+                if (placed[item.sys_id]) {
+                    continue;
+                }
+                placed[item.sys_id] = true;
+                item.depth = depth;
+                item.has_children = !!children[item.sys_id];
+                result.push(item);
+                if (children[item.sys_id]) {
+                    visit(children[item.sys_id], depth + 1);
+                }
+            }
+        };
+        visit(roots, 0);
+        /* entries caught in a cycle (bad data) are appended on the top level */
+        var rest = [];
+        for (i = 0; i < entries.length; i++) {
+            if (!placed[entries[i].sys_id]) {
+                entries[i].parent = '';
+                rest.push(entries[i]);
+            }
+        }
+        visit(rest, 0);
+        return result;
+    },
+
     _entryFields: function (sysId) {
         var entry = new GlideRecord(this.TABLE_ENTRY);
         if (!entry.get(sysId)) {
@@ -1205,6 +1259,8 @@ MyGraphService.prototype = {
             layer: layerId,
             layer_name: this._str(layerNames[layerId]),
             order: this._int(entry.getValue('order')),
+            parent: this._str(entry.getValue('parent')),
+            parent_name: entry.getValue('parent') ? this._str(entry.parent.name) : '',
             link_count: this._countLinksOfElement(sysId),
         };
     },
