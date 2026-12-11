@@ -123,10 +123,12 @@ export function anchorOf(
 }
 
 /** Picks the facing sides of two anchors so links never cross their own node. */
-export const endpoints = (a: Anchor, b: Anchor): { from: Point; to: Point } => {
+export const endpoints = (a: Anchor, b: Anchor): { from: Point; to: Point; dir: 1 | -1 } => {
     const aIsLeft = a.cx <= b.cx
     return {
         from: { x: aIsLeft ? a.rightX : a.leftX, y: a.y },
         to: { x: aIsLeft ? b.leftX : b.rightX, y: b.y },
+        /** +1: leaves a to the right and enters b from the left; -1: the other way round. */
+        dir: aIsLeft ? 1 : -1,
     }
 }

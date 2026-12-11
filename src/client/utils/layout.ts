@@ -62,8 +62,29 @@ export const pointInRect = (x: number, y: number, rect: Rect): boolean =>
 /** Line thickness of a rolled up Global View edge, driven by its link count. */
 export const edgeWidth = (count: number): number => clamp(1.25 + (count - 1) * 0.75, 1.25, 6)
 
-/** Horizontal bezier between two anchors, used for links and edges. */
-export const curve = (x1: number, y1: number, x2: number, y2: number): string => {
-    const delta = clamp(Math.abs(x2 - x1) / 2, 16, 90)
-    return `M ${x1} ${y1} C ${x1 + delta} ${y1}, ${x2 - delta} ${y2}, ${x2} ${y2}`
+/** Length of the straight horizontal piece at both ends of a link, so that markers sit on a straight line. */
+export const LINK_STRAIGHT = 18
+
+/**
+ * Link path between two anchors: a straight horizontal piece leaves the start,
+ * a bezier bends over to the end, and a straight horizontal piece enters it.
+ * startDir is the direction the link leaves the start (+1 = to the right,
+ * -1 = to the left), endDir the direction it travels when entering the end.
+ * Both default to the direction from start to end.
+ */
+export const curve = (
+    x1: number,
+    y1: number,
+    x2: number,
+    y2: number,
+    startDir?: 1 | -1,
+    endDir?: 1 | -1,
+): string => {
+    const towards: 1 | -1 = x2 >= x1 ? 1 : -1
+    const d1 = startDir || towards
+    const d2 = endDir || towards
+    const sx = x1 + d1 * LINK_STRAIGHT
+    const ex = x2 - d2 * LINK_STRAIGHT
+    const delta = clamp(Math.abs(ex - sx) / 2, 16, 90)
+    return `M ${x1} ${y1} H ${sx} C ${sx + d1 * delta} ${y1}, ${ex - d2 * delta} ${y2}, ${ex} ${y2} H ${x2}`
 }

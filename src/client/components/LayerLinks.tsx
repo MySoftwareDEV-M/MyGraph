@@ -35,7 +35,8 @@ export default function LayerLinks({
                 const a = index.anchors[link.a]
                 const b = index.anchors[link.b]
                 if (!a || !b) return null
-                const { from, to } = endpoints(a, b)
+                const { from, to, dir } = endpoints(a, b)
+                const path = curve(from.x, from.y, to.x, to.y, dir, dir)
                 const selected = isSelected(selection, link.sys_id)
                 const type = linkTypes[link.type]
                 const start = type ? markerId(type.arrow_start, type.stroke_color) : ''
@@ -64,7 +65,7 @@ export default function LayerLinks({
                             <title>{link.name}</title>
                             <path
                                 className="mg-link__hit"
-                                d={curve(from.x, from.y, to.x, to.y)}
+                                d={path}
                             />
                             <path
                                 className={join(
@@ -72,7 +73,7 @@ export default function LayerLinks({
                                     strokeClasses(type),
                                     selected ? 'mg-link--selected' : '',
                                 )}
-                                d={curve(from.x, from.y, to.x, to.y)}
+                                d={path}
                                 markerStart={start ? `url(#${start})` : undefined}
                                 markerEnd={end ? `url(#${end})` : undefined}
                             />

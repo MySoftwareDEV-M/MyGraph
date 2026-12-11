@@ -382,7 +382,7 @@ export default function GlobalView({
                         <title>{label}</title>
                         <path
                             className={join('mg-edge', strokeClasses(types.links[edge.type], false))}
-                            d={curve(from.x, from.y, to.x, to.y)}
+                            d={curve(from.x, from.y, to.x, to.y, 1, 1)}
                             strokeWidth={edgeWidth(edge.count)}
                         />
                         {edge.count > 1 ? (
