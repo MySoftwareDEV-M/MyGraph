@@ -23,7 +23,7 @@ export default function Panel({ title, hint, toolbar, loading, scroll, children 
             <div className={scroll ? 'mg-panel__body mg-panel__body--scroll' : 'mg-panel__body'}>
                 {loading ? (
                     <div className="mg-panel__loading">
-                        <Loader label="Daten werden geladen…" size="md" announceLabel />
+                        <Loader label="Loading data…" size="md" announceLabel />
                     </div>
                 ) : null}
                 {children}

@@ -45,7 +45,7 @@ export default function ConfirmDialog({ request, onClose }: Props) {
             headerLabel={request.title}
             content={request.message}
             footerActions={[
-                { label: 'Abbrechen', variant: 'secondary' },
+                { label: 'Cancel', variant: 'secondary' },
                 {
                     label: request.confirmLabel,
                     variant: request.destructive ? 'primary-negative' : 'primary',

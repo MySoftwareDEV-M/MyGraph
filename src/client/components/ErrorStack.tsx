@@ -19,7 +19,7 @@ export default function ErrorStack({ notices, onDismiss }: Props) {
     if (notices.length === 0) return null
 
     return (
-        <div className="mg-alerts" role="region" aria-label="Meldungen" aria-live="polite">
+        <div className="mg-alerts" role="region" aria-label="Messages" aria-live="polite">
             {notices.map(notice => (
                 <Alert
                     key={notice.id}

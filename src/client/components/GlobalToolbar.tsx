@@ -9,21 +9,27 @@ interface Props {
     span: number
     onStartLayerChange: (layerSysId: string) => void
     onSpanChange: (span: number) => void
+    onZoomIn: () => void
+    onZoomOut: () => void
+    onZoomReset: () => void
 }
 
 const SPAN_ITEMS = [
-    { id: '1', label: '1 Ebene' },
-    { id: '2', label: '2 Ebenen' },
-    { id: '3', label: '3 Ebenen' },
+    { id: '1', label: '1 layer' },
+    { id: '2', label: '2 layers' },
+    { id: '3', label: '3 layers' },
 ]
 
-/** Layer window controls: start layer, span 1-3 and stepping one layer at a time. */
+/** Layer window controls (start layer, span 1-3, stepping one layer at a time) and zoom. */
 export default function GlobalToolbar({
     layers,
     startLayer,
     span,
     onStartLayerChange,
     onSpanChange,
+    onZoomIn,
+    onZoomOut,
+    onZoomReset,
 }: Props) {
     const index = layers.findIndex(layer => layer.sys_id === startLayer)
 
@@ -49,7 +55,7 @@ export default function GlobalToolbar({
         <div className="mg-toolbar">
             <div className="mg-toolbar__field">
                 <Select
-                    label="Startebene"
+                    label="Start layer"
                     size="sm"
                     search="contains"
                     items={layers.map(layer => ({
@@ -58,17 +64,17 @@ export default function GlobalToolbar({
                     }))}
                     selectedItem={startLayer}
                     onSelectedItemSet={handleLayerSet}
-                    configAria={{ trigger: { 'aria-label': 'Startebene der Global View' } }}
+                    configAria={{ trigger: { 'aria-label': 'Start layer of the Global View' } }}
                 />
             </div>
             <div className="mg-toolbar__field mg-toolbar__field--narrow">
                 <Select
-                    label="Fenster"
+                    label="Window"
                     size="sm"
                     items={SPAN_ITEMS}
                     selectedItem={String(span)}
                     onSelectedItemSet={handleSpanSet}
-                    configAria={{ trigger: { 'aria-label': 'Anzahl der angezeigten Ebenen' } }}
+                    configAria={{ trigger: { 'aria-label': 'Number of layers shown' } }}
                 />
             </div>
             <div className="mg-toolbar__buttons">
@@ -77,8 +83,8 @@ export default function GlobalToolbar({
                     size="sm"
                     variant="secondary"
                     disabled={index <= 0}
-                    tooltipContent="Eine Ebene nach oben"
-                    configAria={{ 'aria-label': 'Fenster eine Ebene nach oben verschieben' }}
+                    tooltipContent="One layer up"
+                    configAria={{ 'aria-label': 'Move the window one layer up' }}
                     onClicked={() => step(-1)}
                 />
                 <ButtonIconic
@@ -86,9 +92,33 @@ export default function GlobalToolbar({
                     size="sm"
                     variant="secondary"
                     disabled={index < 0 || index >= layers.length - 1}
-                    tooltipContent="Eine Ebene nach unten"
-                    configAria={{ 'aria-label': 'Fenster eine Ebene nach unten verschieben' }}
+                    tooltipContent="One layer down"
+                    configAria={{ 'aria-label': 'Move the window one layer down' }}
                     onClicked={() => step(1)}
+                />
+                <ButtonIconic
+                    icon="magnifying-glass-plus-outline"
+                    size="sm"
+                    variant="secondary"
+                    tooltipContent="Zoom in"
+                    configAria={{ 'aria-label': 'Zoom in on the Global View' }}
+                    onClicked={onZoomIn}
+                />
+                <ButtonIconic
+                    icon="magnifying-glass-minus-outline"
+                    size="sm"
+                    variant="secondary"
+                    tooltipContent="Zoom out"
+                    configAria={{ 'aria-label': 'Zoom out of the Global View' }}
+                    onClicked={onZoomOut}
+                />
+                <ButtonIconic
+                    icon="target-outline"
+                    size="sm"
+                    variant="secondary"
+                    tooltipContent="Reset zoom and sections"
+                    configAria={{ 'aria-label': 'Reset zoom and sections of all layers' }}
+                    onClicked={onZoomReset}
                 />
             </div>
         </div>

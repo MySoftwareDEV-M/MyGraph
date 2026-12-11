@@ -96,7 +96,7 @@ export default function LayerNodeShape({
                 r={5}
                 role="button"
                 tabIndex={-1}
-                aria-label={`Verbindung ab Node ${node.name} ziehen`}
+                aria-label={`Drag a link from node ${node.name}`}
                 onMouseDown={event => onConnectorMouseDown(event, node.sys_id, 'node')}
             />
 
@@ -105,8 +105,8 @@ export default function LayerNodeShape({
                     className="mg-focusable"
                     role="group"
                     tabIndex={overflow > 0 ? 0 : -1}
-                    aria-label={`Node Entries von ${node.name}${
-                        overflow > 0 ? ', scrollbar mit Pfeiltasten' : ''
+                    aria-label={`Node entries of ${node.name}${
+                        overflow > 0 ? ', scroll with arrow keys' : ''
                     }`}
                     onKeyDown={event => {
                         if (overflow <= 0) return
@@ -167,7 +167,7 @@ export default function LayerNodeShape({
                                             r={4}
                                             role="button"
                                             tabIndex={-1}
-                                            aria-label={`Verbindung ab Entry ${entry.name} ziehen`}
+                                            aria-label={`Drag a link from entry ${entry.name}`}
                                             onMouseDown={event =>
                                                 onConnectorMouseDown(
                                                     event,

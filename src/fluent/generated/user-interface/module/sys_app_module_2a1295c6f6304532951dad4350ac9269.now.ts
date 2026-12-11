@@ -6,7 +6,7 @@ Record({
     data: {
         active: true,
         application: 'f794f14b45cc44ff94f6172e190be44e',
-        hint: 'Global View und Layer View öffnen',
+        hint: 'Open the Global View and Layer View',
         link_type: 'DIRECT',
         mobile_view_name: 'Mobile',
         order: 100,
@@ -16,7 +16,7 @@ Record({
         roles: ['x_2212197_mygraph.mygraph_user'],
         sys_domain: 'global',
         sys_domain_path: '/',
-        title: 'MyGraph öffnen',
+        title: 'Open MyGraph',
         uncancelable: false,
     },
 })

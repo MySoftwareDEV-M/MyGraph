@@ -65,19 +65,19 @@ export default function DetailPanel(props: Props) {
     if (selection.length === 0) {
         return (
             <p className="mg-muted">
-                Kein Element ausgewählt. Nodes, Node Entries und Links in einer der beiden
-                Ansichten anklicken; Ctrl/Cmd für Mehrfachauswahl.
+                Nothing selected. Click nodes, node entries or links in either view; use
+                Ctrl/Cmd for multiple selection.
             </p>
         )
     }
 
     if (single) {
-        if (loading) return <Loader label="Record wird geladen…" size="md" announceLabel />
-        if (!detail) return <p className="mg-muted">Keine Record-Infos verfügbar.</p>
+        if (loading) return <Loader label="Loading record…" size="md" announceLabel />
+        if (!detail) return <p className="mg-muted">No record information available.</p>
 
         const fieldKeys = Object.keys(detail.fields || {})
         const items = [
-            { label: 'Typ', value: TYPE_LABEL[detail.type] || detail.sys_class_name },
+            { label: 'Type', value: TYPE_LABEL[detail.type] || detail.sys_class_name },
             { label: 'Name', value: detail.name || '—' },
         ]
             .concat(
@@ -95,13 +95,13 @@ export default function DetailPanel(props: Props) {
                             : '—',
                 },
                 {
-                    label: 'Erstellt',
+                    label: 'Created',
                     value: `${text(detail.audit.sys_created_on)} · ${text(
                         detail.audit.sys_created_by,
                     )}`,
                 },
                 {
-                    label: 'Aktualisiert',
+                    label: 'Updated',
                     value: `${text(detail.audit.sys_updated_on)} · ${text(
                         detail.audit.sys_updated_by,
                     )}`,
@@ -112,7 +112,7 @@ export default function DetailPanel(props: Props) {
             <div className="mg-stack">
                 <LabelValueStacked items={items} align="vertical" size="sm" />
                 <TextLink
-                    label="Record öffnen"
+                    label="Open record"
                     href={`/${detail.sys_class_name}.do?sys_id=${detail.sys_id}`}
                     opensWindow
                     underlined
@@ -126,7 +126,7 @@ export default function DetailPanel(props: Props) {
 
     return (
         <div className="mg-stack">
-            <ul className="mg-counts" aria-label="Auswahl nach Typ">
+            <ul className="mg-counts" aria-label="Selection by type">
                 {kinds
                     .filter(kind => counts[kind] > 0)
                     .map(kind => (

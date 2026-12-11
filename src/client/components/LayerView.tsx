@@ -442,7 +442,7 @@ export default function LayerView({
             className="mg-svg mg-svg--canvas"
             role="group"
             tabIndex={0}
-            aria-label={`Layer View: Ebene ${data.layer.name}, ${data.nodes.length} Nodes`}
+            aria-label={`Layer View: layer ${data.layer.name}, ${data.nodes.length} nodes`}
             onKeyDown={handleCanvasKeyDown}
         >
             <defs>

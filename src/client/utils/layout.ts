@@ -8,7 +8,6 @@ export const MAX_BODY_H = 132
 export const GLOBAL_NODE_W = 168
 export const GLOBAL_NODE_H = 30
 export const BAND_LABEL_H = 28
-export const BAND_H = 232
 export const BAND_GAP = 12
 
 export const CANVAS_PAD = 48
@@ -32,11 +31,6 @@ export const entryCentreY = (nodeY: number, index: number, entryCount: number, s
     const raw = bodyTop + index * ROW_H + ROW_H / 2 - scroll
     return clamp(raw, bodyTop + 2, Math.max(bodyTop + 2, bodyBottom - 2))
 }
-
-export const bandTop = (index: number): number => index * (BAND_H + BAND_GAP)
-
-export const globalNodeY = (bandIndex: number, posY: number): number =>
-    bandTop(bandIndex) + BAND_LABEL_H + clamp(posY, 0, BAND_H - BAND_LABEL_H - GLOBAL_NODE_H - 8)
 
 export interface Rect {
     x: number

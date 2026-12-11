@@ -11,6 +11,7 @@ import GlobalView from './components/GlobalView'
 import LayerLinksToolbar from './components/LayerToolbar'
 import LayerView from './components/LayerView'
 import { useErrors } from './hooks/useErrors'
+import { useGlobalViewport } from './hooks/useGlobalViewport'
 import { useGraphData } from './hooks/useGraphData'
 import { usePositionSaver } from './hooks/usePositionSaver'
 import { Pane, useRoute } from './hooks/useRoute'
@@ -27,9 +28,9 @@ import {
 import { applyClick, idsOfKind } from './utils/selection'
 
 const PANE_ITEMS = [
-    { id: 'both', label: 'Beide Ansichten' },
-    { id: 'global', label: 'Nur Global View' },
-    { id: 'layer', label: 'Nur Layer View' },
+    { id: 'both', label: 'Both views' },
+    { id: 'global', label: 'Global View only' },
+    { id: 'layer', label: 'Layer View only' },
 ]
 
 export default function App() {
@@ -39,6 +40,7 @@ export default function App() {
     const [tags, setTags] = useState<Tag[]>([])
     const [confirmRequest, setConfirmRequest] = useState<ConfirmRequest | null>(null)
     const canvas = useViewport()
+    const globalViewport = useGlobalViewport()
 
     const {
         layers,
@@ -128,7 +130,7 @@ export default function App() {
         (a: string, b: string) => {
             api.createLink(a, b)
                 .then(link => {
-                    notify(`Link "${link.name}" angelegt.`, 'positive')
+                    notify(`Link "${link.name}" created.`, 'positive')
                     reloadBoth()
                 })
                 .catch(notifyError)
@@ -140,7 +142,7 @@ export default function App() {
         (linkSysId: string, end: 'a' | 'b', target: string) => {
             api.updateLink(linkSysId, end === 'a' ? { a: target } : { b: target })
                 .then(link => {
-                    notify(`Link "${link.name}" neu zugeordnet.`, 'positive')
+                    notify(`Link "${link.name}" reassigned.`, 'positive')
                     reloadBoth()
                 })
                 .catch(notifyError)
@@ -152,14 +154,14 @@ export default function App() {
         const ids = idsOfKind(selection, 'link')
         if (ids.length === 0) return
         setConfirmRequest({
-            title: ids.length === 1 ? 'Link löschen' : 'Links löschen',
-            message: `${ids.length} Verbindung(en) endgültig löschen? Es gibt kein Undo.`,
-            confirmLabel: 'Löschen',
+            title: ids.length === 1 ? 'Delete link' : 'Delete links',
+            message: `Permanently delete ${ids.length} link(s)? This cannot be undone.`,
+            confirmLabel: 'Delete',
             destructive: true,
             run: () => {
                 Promise.all(ids.map(id => api.deleteLink(id)))
                     .then(() => {
-                        notify(`${ids.length} Verbindung(en) gelöscht.`, 'positive')
+                        notify(`${ids.length} link(s) deleted.`, 'positive')
                         setSelection(current =>
                             current.filter(item => ids.indexOf(item.sysId) === -1),
                         )
@@ -177,7 +179,7 @@ export default function App() {
                     if (result && result.errors && result.errors.length > 0) {
                         notify(result.errors.join(' '), 'warning')
                     } else {
-                        notify(mode === 'add' ? 'Tags gesetzt.' : 'Tags entfernt.', 'positive')
+                        notify(mode === 'add' ? 'Tags added.' : 'Tags removed.', 'positive')
                     }
                 })
                 .catch(notifyError)
@@ -192,7 +194,7 @@ export default function App() {
                     if (result && result.errors && result.errors.length > 0) {
                         notify(result.errors.join(' '), 'warning')
                     } else {
-                        notify('Ebene zugewiesen.', 'positive')
+                        notify('Layer assigned.', 'positive')
                     }
                     reloadBoth()
                 })
@@ -205,7 +207,7 @@ export default function App() {
         (name: string) => {
             api.createTag(name)
                 .then(tag => {
-                    notify(`Tag "${tag.name}" steht zur Verfügung.`, 'positive')
+                    notify(`Tag "${tag.name}" is now available.`, 'positive')
                     loadTags()
                 })
                 .catch(notifyError)
@@ -229,12 +231,12 @@ export default function App() {
                 <Heading label="MyGraph" level={1} variant="header-primary" hasNoMargin />
                 <div className="mg-app__pane-select">
                     <Select
-                        label="Ansicht"
+                        label="View"
                         size="sm"
                         items={PANE_ITEMS}
                         selectedItem={route.pane}
                         onSelectedItemSet={handlePaneSet}
-                        configAria={{ trigger: { 'aria-label': 'Sichtbare Ansichten' } }}
+                        configAria={{ trigger: { 'aria-label': 'Visible views' } }}
                     />
                 </div>
             </header>
@@ -243,20 +245,20 @@ export default function App() {
 
             {layersLoading ? (
                 <div className="mg-app__loading">
-                    <Loader label="Ebenen werden geladen…" announceLabel />
+                    <Loader label="Loading layers…" announceLabel />
                 </div>
             ) : null}
 
             {empty ? (
                 <div className="mg-empty" role="status">
                     <Heading
-                        label="Noch keine Ebenen vorhanden"
+                        label="No layers yet"
                         level={2}
                         variant="title-primary"
                     />
                     <p className="mg-muted">
-                        Sobald Ebenen und Nodes angelegt sind, erscheinen hier die Global View und
-                        die Layer View.
+                        As soon as layers and nodes exist, the Global View and the Layer View
+                        appear here.
                     </p>
                 </div>
             ) : null}
@@ -266,9 +268,8 @@ export default function App() {
                     {showGlobal ? (
                         <Panel
                             title="Global View"
-                            hint="Überblick über bis zu drei Ebenen, Nodes eingeklappt, keine Positionsänderung."
+                            hint="Overview of up to three layers, nodes collapsed, positions read-only. Mouse wheel zooms all layers; drag inside a layer to move its section."
                             loading={globalLoading}
-                            scroll
                             toolbar={
                                 <GlobalToolbar
                                     layers={layers}
@@ -276,6 +277,9 @@ export default function App() {
                                     span={route.span}
                                     onStartLayerChange={start => navigate({ start })}
                                     onSpanChange={span => navigate({ span })}
+                                    onZoomIn={() => globalViewport.zoom(1.2)}
+                                    onZoomOut={() => globalViewport.zoom(1 / 1.2)}
+                                    onZoomReset={globalViewport.reset}
                                 />
                             }
                         >
@@ -283,12 +287,13 @@ export default function App() {
                                 <GlobalView
                                     data={globalData}
                                     selection={selection}
+                                    viewport={globalViewport}
                                     onSelectNode={handleGlobalNodeClick}
                                     onJumpToStub={handleGlobalStub}
                                 />
                             ) : globalData ? (
                                 <p className="mg-muted" role="status">
-                                    In diesem Ebenen-Fenster gibt es noch keine Nodes.
+                                    There are no nodes in this layer window yet.
                                 </p>
                             ) : null}
                         </Panel>
@@ -297,7 +302,7 @@ export default function App() {
                     {showLayer ? (
                         <Panel
                             title="Layer View"
-                            hint="Arbeitsbereich einer Ebene: Nodes aufgeklappt, Drag, Links, Zoom und Pan."
+                            hint="Workspace for one layer: nodes expanded, drag, links, zoom and pan."
                             loading={layerLoading}
                             toolbar={
                                 <LayerLinksToolbar
@@ -332,18 +337,18 @@ export default function App() {
                                 />
                             ) : layerData ? (
                                 <p className="mg-muted" role="status">
-                                    Noch keine Nodes in dieser Ebene.
+                                    No nodes in this layer yet.
                                 </p>
                             ) : null}
                         </Panel>
                     ) : null}
 
                     <Panel
-                        title="Details und Aktionen"
+                        title="Details and actions"
                         scroll
                         hint={
                             selection.length > 1
-                                ? `${selection.length} Elemente ausgewählt`
+                                ? `${selection.length} elements selected`
                                 : undefined
                         }
                     >

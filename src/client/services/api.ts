@@ -34,7 +34,7 @@ async function request<T>(path: string, method = 'GET', body?: unknown): Promise
             body: body === undefined ? undefined : JSON.stringify(body),
         })
     } catch (networkError) {
-        throw new ApiError('Netzwerkfehler: Der Dienst ist nicht erreichbar.', 0)
+        throw new ApiError('Network error: the service is not reachable.', 0)
     }
 
     const raw = await response.text()
@@ -52,7 +52,7 @@ async function request<T>(path: string, method = 'GET', body?: unknown): Promise
         const message =
             (payload && payload.error) ||
             (parsed && parsed.error && (parsed.error.message || parsed.error.detail)) ||
-            `Anfrage fehlgeschlagen (HTTP ${response.status}).`
+            `Request failed (HTTP ${response.status}).`
         throw new ApiError(String(message), response.status)
     }
 
@@ -97,5 +97,5 @@ export const api = {
 export const errorMessage = (error: unknown): string => {
     if (error instanceof ApiError) return error.message
     if (error instanceof Error && error.message) return error.message
-    return 'Unbekannter Fehler.'
+    return 'Unknown error.'
 }

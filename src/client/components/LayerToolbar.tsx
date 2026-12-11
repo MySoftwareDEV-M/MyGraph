@@ -34,7 +34,7 @@ export default function LayerToolbar({
         <div className="mg-toolbar">
             <div className="mg-toolbar__field">
                 <Select
-                    label="Ebene"
+                    label="Layer"
                     size="sm"
                     search="contains"
                     items={layers.map(layer => ({
@@ -43,7 +43,7 @@ export default function LayerToolbar({
                     }))}
                     selectedItem={layerId}
                     onSelectedItemSet={handleLayerSet}
-                    configAria={{ trigger: { 'aria-label': 'Ebene der Layer View' } }}
+                    configAria={{ trigger: { 'aria-label': 'Layer shown in the Layer View' } }}
                 />
             </div>
             <div className="mg-toolbar__buttons">
@@ -51,24 +51,24 @@ export default function LayerToolbar({
                     icon="magnifying-glass-plus-outline"
                     size="sm"
                     variant="secondary"
-                    tooltipContent="Vergrößern"
-                    configAria={{ 'aria-label': 'Zeichenfläche vergrößern' }}
+                    tooltipContent="Zoom in"
+                    configAria={{ 'aria-label': 'Zoom in on the canvas' }}
                     onClicked={onZoomIn}
                 />
                 <ButtonIconic
                     icon="magnifying-glass-minus-outline"
                     size="sm"
                     variant="secondary"
-                    tooltipContent="Verkleinern"
-                    configAria={{ 'aria-label': 'Zeichenfläche verkleinern' }}
+                    tooltipContent="Zoom out"
+                    configAria={{ 'aria-label': 'Zoom out of the canvas' }}
                     onClicked={onZoomOut}
                 />
                 <ButtonIconic
                     icon="target-outline"
                     size="sm"
                     variant="secondary"
-                    tooltipContent="Zoom zurücksetzen"
-                    configAria={{ 'aria-label': 'Zoom und Verschiebung zurücksetzen' }}
+                    tooltipContent="Reset zoom"
+                    configAria={{ 'aria-label': 'Reset zoom and pan' }}
                     onClicked={onZoomReset}
                 />
                 <ButtonIconic
@@ -76,9 +76,9 @@ export default function LayerToolbar({
                     size="sm"
                     variant="secondary"
                     disabled={selectedLinkCount === 0}
-                    tooltipContent="Ausgewählte Links löschen"
+                    tooltipContent="Delete selected links"
                     configAria={{
-                        'aria-label': `Ausgewählte Links löschen (${selectedLinkCount})`,
+                        'aria-label': `Delete selected links (${selectedLinkCount})`,
                     }}
                     onClicked={onDeleteLinks}
                 />

@@ -43,7 +43,7 @@ export default function LayerLinks({
                             role="button"
                             tabIndex={0}
                             aria-pressed={selected}
-                            aria-label={`Verbindung ${link.name}`}
+                            aria-label={`Link ${link.name}`}
                             onMouseDown={event => {
                                 event.stopPropagation()
                                 onSelectLink(link.sys_id, event.ctrlKey || event.metaKey)
@@ -74,7 +74,7 @@ export default function LayerLinks({
                                     r={5}
                                     role="button"
                                     tabIndex={-1}
-                                    aria-label={`Endpunkt A von ${link.name} neu zuordnen`}
+                                    aria-label={`Reassign endpoint A of ${link.name}`}
                                     onMouseDown={event =>
                                         onEndpointMouseDown(event, link.sys_id, 'a')
                                     }
@@ -86,7 +86,7 @@ export default function LayerLinks({
                                     r={5}
                                     role="button"
                                     tabIndex={-1}
-                                    aria-label={`Endpunkt B von ${link.name} neu zuordnen`}
+                                    aria-label={`Reassign endpoint B of ${link.name}`}
                                     onMouseDown={event =>
                                         onEndpointMouseDown(event, link.sys_id, 'b')
                                     }
@@ -107,7 +107,7 @@ export default function LayerLinks({
                         className="mg-stub mg-focusable"
                         role="button"
                         tabIndex={0}
-                        aria-label={`Verbindung zu ${label} – zur Ebene springen`}
+                        aria-label={`Link to ${label} – jump to layer`}
                         onMouseDown={event => event.stopPropagation()}
                         onClick={() => onJumpToStub(stub)}
                         onKeyDown={event => {
@@ -117,7 +117,7 @@ export default function LayerLinks({
                             }
                         }}
                     >
-                        <title>{`Zur Ebene ${stub.target_layer_name} springen: ${stub.target_name}`}</title>
+                        <title>{`Jump to layer ${stub.target_layer_name}: ${stub.target_name}`}</title>
                         <line
                             className="mg-stub__line"
                             x1={stubX - STUB_LEN}

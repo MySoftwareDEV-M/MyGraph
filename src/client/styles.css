@@ -282,6 +282,15 @@ main {
     stroke-width: 1;
 }
 
+.mg-band--pannable {
+    cursor: grab;
+}
+
+.mg-svg--panning,
+.mg-svg--panning * {
+    cursor: grabbing;
+}
+
 .mg-band__label {
     fill: var(--mg-color-text-muted);
     font-size: var(--mg-font-sm);

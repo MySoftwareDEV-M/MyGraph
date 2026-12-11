@@ -51,12 +51,12 @@ export default function BulkActions({
     const confirmTags = (mode: 'add' | 'remove') => {
         if (!tagId) return
         onRequestConfirm({
-            title: mode === 'add' ? 'Tag setzen' : 'Tag entfernen',
+            title: mode === 'add' ? 'Add tag' : 'Remove tag',
             message:
                 mode === 'add'
-                    ? `Tag "${tagName}" auf ${allIds.length} Element(e) setzen? Das kann nicht zurückgenommen werden.`
-                    : `Tag "${tagName}" von ${allIds.length} Element(en) entfernen? Das kann nicht zurückgenommen werden.`,
-            confirmLabel: mode === 'add' ? 'Setzen' : 'Entfernen',
+                    ? `Add tag "${tagName}" to ${allIds.length} element(s)? This cannot be undone.`
+                    : `Remove tag "${tagName}" from ${allIds.length} element(s)? This cannot be undone.`,
+            confirmLabel: mode === 'add' ? 'Add' : 'Remove',
             destructive: mode === 'remove',
             run: () => onBulkTags(allIds, [tagId], mode),
         })
@@ -65,9 +65,9 @@ export default function BulkActions({
     const confirmLayer = () => {
         if (!layerId || nodeIds.length === 0) return
         onRequestConfirm({
-            title: 'Ebene zuweisen',
-            message: `${nodeIds.length} Node(s) der Ebene "${layerName}" zuweisen? Das kann nicht zurückgenommen werden.`,
-            confirmLabel: 'Zuweisen',
+            title: 'Assign layer',
+            message: `Assign ${nodeIds.length} node(s) to layer "${layerName}"? This cannot be undone.`,
+            confirmLabel: 'Assign',
             run: () => onBulkLayer(nodeIds, layerId),
         })
     }
@@ -85,7 +85,7 @@ export default function BulkActions({
                 />
                 <div className="mg-actions">
                     <Button
-                        label="Tag setzen"
+                        label="Add tag"
                         size="sm"
                         variant="primary"
                         icon="tag-outline"
@@ -93,7 +93,7 @@ export default function BulkActions({
                         onClicked={() => confirmTags('add')}
                     />
                     <Button
-                        label="Tag entfernen"
+                        label="Remove tag"
                         size="sm"
                         variant="secondary"
                         disabled={!tagId}
@@ -101,15 +101,15 @@ export default function BulkActions({
                     />
                 </div>
                 <Input
-                    label="Neuen Tag anlegen"
+                    label="Create new tag"
                     size="sm"
                     value={newTag}
-                    placeholder="Tag-Name"
+                    placeholder="Tag name"
                     onValueSet={handleNewTagSet}
                 />
                 <div className="mg-actions">
                     <Button
-                        label="Tag anlegen"
+                        label="Create tag"
                         size="sm"
                         variant="secondary"
                         icon="plus-outline"
@@ -123,9 +123,9 @@ export default function BulkActions({
             </section>
 
             {nodeIds.length > 0 ? (
-                <section className="mg-stack" aria-label="Ebene zuweisen">
+                <section className="mg-stack" aria-label="Assign layer">
                     <Select
-                        label="Zielebene"
+                        label="Target layer"
                         size="sm"
                         search="contains"
                         items={layers.map(layer => ({
@@ -137,7 +137,7 @@ export default function BulkActions({
                     />
                     <div className="mg-actions">
                         <Button
-                            label={`Ebene zuweisen (${nodeIds.length})`}
+                            label={`Assign layer (${nodeIds.length})`}
                             size="sm"
                             variant="secondary"
                             icon="layers-middle-outline"
