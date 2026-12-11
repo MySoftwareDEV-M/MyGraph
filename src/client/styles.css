@@ -1,0 +1,436 @@
+/* MyGraph UI Page - Horizon Design System tokens only, light and dark theme safe. */
+
+:root {
+    /* Surfaces and borders */
+    --mg-color-surface: rgb(var(--now-container--color, 255, 255, 255));
+    --mg-color-surface-card: rgb(var(--now-container-card--background-color, 255, 255, 255));
+    --mg-color-canvas: rgb(var(--now-color_background--primary, 255, 255, 255));
+    --mg-color-band: rgb(var(--now-color_background--secondary, 245, 246, 247));
+    --mg-color-border: rgb(var(--now-container--border-color, 207, 213, 215));
+    --mg-color-border-card: rgb(var(--now-container-card--border-color, 207, 213, 215));
+
+    /* Text */
+    --mg-color-text: rgb(var(--now-color_text--primary, 16, 23, 26));
+    --mg-color-text-muted: rgb(var(--now-color_text--secondary, 75, 85, 89));
+
+    /* Accents */
+    --mg-color-accent: rgb(var(--now-color--primary-1, 0, 128, 163));
+    --mg-color-focus: rgb(var(--now-color_focus-ring, 53, 147, 37));
+    --mg-color-accent-soft: rgba(
+        var(--now-color--primary-1, 0, 128, 163),
+        var(--now-opacity--least, 0.1)
+    );
+
+    /* Spacing, radius, type */
+    --mg-space-xs: var(--now-static-space--xs, 0.25rem);
+    --mg-space-sm: var(--now-static-space--sm, 0.5rem);
+    --mg-space-md: var(--now-static-space--md, 0.75rem);
+    --mg-space-lg: var(--now-static-space--lg, 1rem);
+    --mg-radius-container: var(--now-container--border-radius, 8px);
+    --mg-radius-card: var(--now-container-card--border-radius, 8px);
+    --mg-font-body: var(--now-font-family, Lato, Arial, sans-serif);
+    --mg-font-sm: var(--now-static-font-size--sm, 0.75rem);
+    --mg-line-height: var(--now-static-line-height, 1.25);
+}
+
+/* Browser default resets for the native elements used below. */
+*,
+*::before,
+*::after {
+    box-sizing: border-box;
+}
+
+html,
+body {
+    margin: 0;
+    padding: 0;
+    block-size: 100%;
+    background-color: var(--mg-color-canvas);
+    color: var(--mg-color-text);
+    font-family: var(--mg-font-body);
+    line-height: var(--mg-line-height);
+}
+
+#root {
+    block-size: 100%;
+}
+
+p {
+    margin: 0;
+}
+
+ul {
+    margin: 0;
+    padding: 0;
+    list-style: none;
+}
+
+section,
+header,
+main {
+    min-inline-size: 0;
+}
+
+/* Application shell */
+.mg-app {
+    display: flex;
+    flex-direction: column;
+    gap: var(--mg-space-md);
+    padding: var(--mg-space-lg);
+    min-block-size: 100%;
+    box-sizing: border-box;
+}
+
+.mg-app__head {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: end;
+    justify-content: space-between;
+    gap: var(--mg-space-md);
+}
+
+.mg-app__pane-select {
+    inline-size: 14rem;
+    max-inline-size: 100%;
+}
+
+.mg-app__loading,
+.mg-empty {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: var(--mg-space-sm);
+    padding: var(--now-static-space--3xl, 2.5rem);
+    text-align: center;
+    background-color: var(--mg-color-surface-card);
+    border: 1px solid var(--mg-color-border-card);
+    border-radius: var(--mg-radius-card);
+}
+
+.mg-app__main {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr) 21rem;
+    gap: var(--mg-space-md);
+    flex: 1 1 auto;
+    min-block-size: 0;
+}
+
+.mg-app--global .mg-app__main,
+.mg-app--layer .mg-app__main {
+    grid-template-columns: minmax(0, 1fr) 21rem;
+}
+
+@media (max-width: 80rem) {
+    .mg-app__main,
+    .mg-app--global .mg-app__main,
+    .mg-app--layer .mg-app__main {
+        grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+    }
+
+    .mg-app__main > .mg-panel:last-child {
+        grid-column: 1 / -1;
+    }
+}
+
+@media (max-width: 56rem) {
+    .mg-app__main,
+    .mg-app--global .mg-app__main,
+    .mg-app--layer .mg-app__main {
+        grid-template-columns: minmax(0, 1fr);
+    }
+
+    .mg-panel {
+        min-block-size: 26rem;
+    }
+}
+
+/* Panels */
+.mg-panel {
+    display: flex;
+    flex-direction: column;
+    min-inline-size: 0;
+    min-block-size: 0;
+    background-color: var(--mg-color-surface);
+    border: 1px solid var(--mg-color-border);
+    border-radius: var(--mg-radius-container);
+    box-shadow: var(--now-static-drop-shadow--sm);
+    overflow: hidden;
+}
+
+.mg-panel__head {
+    display: flex;
+    flex-direction: column;
+    gap: var(--mg-space-sm);
+    padding: var(--mg-space-md);
+    border-block-end: 1px solid var(--mg-color-border);
+    background-color: var(--mg-color-surface-card);
+}
+
+.mg-panel__hint,
+.mg-muted {
+    color: var(--mg-color-text-muted);
+    font-size: var(--mg-font-sm);
+}
+
+.mg-muted {
+    padding: var(--mg-space-md);
+}
+
+.mg-panel__body {
+    position: relative;
+    flex: 1 1 auto;
+    min-block-size: 18rem;
+    overflow: hidden;
+    background-color: var(--mg-color-canvas);
+}
+
+.mg-panel__body--scroll {
+    overflow: auto;
+}
+
+.mg-panel__loading {
+    position: absolute;
+    inset: 0;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    background-color: var(--mg-color-accent-soft);
+    z-index: 1;
+}
+
+/* Toolbars, actions, alerts */
+.mg-toolbar {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: end;
+    gap: var(--mg-space-sm);
+}
+
+.mg-toolbar__field {
+    flex: 1 1 10rem;
+    min-inline-size: 8rem;
+}
+
+.mg-toolbar__field--narrow {
+    flex: 0 1 8rem;
+}
+
+.mg-toolbar__buttons,
+.mg-actions {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: var(--mg-space-xs);
+}
+
+.mg-alerts {
+    display: flex;
+    flex-direction: column;
+    gap: var(--mg-space-xs);
+}
+
+.mg-stack {
+    display: flex;
+    flex-direction: column;
+    gap: var(--mg-space-md);
+    padding: var(--mg-space-md);
+}
+
+.mg-stack .mg-stack {
+    padding: 0;
+}
+
+.mg-counts {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--mg-space-sm);
+}
+
+.mg-counts__item {
+    display: flex;
+    align-items: center;
+    gap: var(--mg-space-xs);
+    font-size: var(--mg-font-sm);
+    color: var(--mg-color-text);
+}
+
+/* Graph canvas */
+.mg-svg {
+    display: block;
+    font-family: var(--mg-font-body);
+    user-select: none;
+}
+
+.mg-svg--canvas {
+    inline-size: 100%;
+    block-size: 100%;
+}
+
+.mg-svg--canvas:focus-visible {
+    outline: 2px solid var(--mg-color-focus);
+    outline-offset: -2px;
+}
+
+.mg-canvas__bg {
+    fill: var(--mg-color-canvas);
+}
+
+.mg-band {
+    fill: var(--mg-color-band);
+    stroke: var(--mg-color-border);
+    stroke-width: 1;
+}
+
+.mg-band__label {
+    fill: var(--mg-color-text-muted);
+    font-size: var(--mg-font-sm);
+    font-weight: 600;
+}
+
+.mg-band__rule {
+    stroke: var(--mg-color-border);
+    stroke-width: 1;
+}
+
+.mg-node {
+    fill: var(--mg-color-surface-card);
+    stroke: var(--mg-color-border-card);
+    stroke-width: 1;
+}
+
+.mg-node--selected {
+    stroke: var(--mg-color-focus);
+    stroke-width: 2;
+}
+
+.mg-node__body {
+    fill: var(--mg-color-surface);
+    stroke: var(--mg-color-border-card);
+    stroke-width: 1;
+}
+
+.mg-node__title {
+    fill: var(--mg-color-text);
+    font-size: var(--mg-font-sm);
+    font-weight: 600;
+}
+
+.mg-row {
+    fill: var(--mg-color-surface);
+    stroke: var(--mg-color-border);
+    stroke-width: 0.5;
+}
+
+.mg-row--selected {
+    fill: var(--mg-color-accent-soft);
+    stroke: var(--mg-color-focus);
+    stroke-width: 1.5;
+}
+
+.mg-row__label {
+    fill: var(--mg-color-text);
+    font-size: var(--mg-font-sm);
+}
+
+.mg-edge,
+.mg-link {
+    fill: none;
+    stroke: var(--mg-color-text-muted);
+    stroke-width: 1.5;
+}
+
+.mg-link--selected {
+    stroke: var(--mg-color-focus);
+    stroke-width: 3;
+}
+
+.mg-link__hit {
+    fill: none;
+    stroke: transparent;
+    stroke-width: 12;
+}
+
+.mg-link__preview {
+    fill: none;
+    stroke: var(--mg-color-accent);
+    stroke-width: 2;
+    stroke-dasharray: 4 3;
+    pointer-events: none;
+}
+
+.mg-edge__count {
+    fill: var(--mg-color-text);
+    font-size: var(--mg-font-sm);
+    font-weight: 600;
+}
+
+.mg-connector {
+    fill: var(--mg-color-accent);
+    stroke: var(--mg-color-surface-card);
+    stroke-width: 1;
+    cursor: crosshair;
+}
+
+.mg-connector--row {
+    opacity: 0.85;
+}
+
+.mg-endpoint {
+    fill: var(--mg-color-focus);
+    stroke: var(--mg-color-surface-card);
+    stroke-width: 1;
+    cursor: move;
+}
+
+.mg-arrow {
+    fill: var(--mg-color-accent);
+}
+
+.mg-stub {
+    cursor: pointer;
+}
+
+.mg-stub__line {
+    stroke: var(--mg-color-accent);
+    stroke-width: 1.5;
+}
+
+.mg-stub__label {
+    fill: var(--mg-color-accent);
+    font-size: var(--mg-font-sm);
+}
+
+.mg-marquee {
+    fill: var(--mg-color-accent-soft);
+    stroke: var(--mg-color-accent);
+    stroke-width: 1;
+    stroke-dasharray: 4 2;
+    pointer-events: none;
+}
+
+.mg-scroll__track {
+    fill: var(--mg-color-border);
+}
+
+.mg-scroll__thumb {
+    fill: var(--mg-color-text-muted);
+}
+
+.mg-draggable {
+    cursor: grab;
+}
+
+/* Visible focus for SVG groups in both themes. */
+.mg-focusable:focus-visible {
+    outline: 2px solid var(--mg-color-focus);
+    outline-offset: 2px;
+}
+
+.mg-focusable:focus-visible .mg-node,
+.mg-focusable:focus-visible .mg-row,
+.mg-focusable:focus-visible .mg-link,
+.mg-focusable:focus-visible .mg-stub__line {
+    stroke: var(--mg-color-focus);
+    stroke-width: 2.5;
+}

@@ -1,5 +1,0 @@
-<?xml version="1.0" encoding="UTF-8"?><database>
-    <element db_object_id="87f5f4e7a7be44d38daf2a6b828f4747" label="Graph Element" name="x_2212197_mygraph_element" type="collection">
-        <element display="true" label="Name" mandatory="true" max_length="120" name="name" type="string"/>
-    </element>
-</database>

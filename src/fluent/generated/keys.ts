@@ -5,9 +5,237 @@ declare global {
         namespace Internal {
             interface Keys extends KeysRegistry {
                 explicit: {
+                    '0080ef4b1a0a44f49a14d96f7baceee2': {
+                        table: 'sys_ws_operation'
+                        id: '0080ef4b1a0a44f49a14d96f7baceee2'
+                    }
+                    '038a9ad6c34dd7101e5e71edd401315e': {
+                        table: 'sys_scope_privilege'
+                        id: '038a9ad6c34dd7101e5e71edd401315e'
+                    }
+                    '0490afacbe41426bae5a00f8f4fea423': {
+                        table: 'sys_security_acl'
+                        id: '0490afacbe41426bae5a00f8f4fea423'
+                    }
+                    '0c166a98f3e348a2af8b34f51a62b419': {
+                        table: 'sys_security_acl'
+                        id: '0c166a98f3e348a2af8b34f51a62b419'
+                    }
+                    '0c4a5a1b71de471496548d2266ed7155': {
+                        table: 'sys_ws_operation'
+                        id: '0c4a5a1b71de471496548d2266ed7155'
+                    }
+                    '0fd6b65360d5414d89345a40dea25027': {
+                        table: 'sys_ws_query_parameter'
+                        id: '0fd6b65360d5414d89345a40dea25027'
+                    }
+                    '1103221ac38dd7101e5e71edd40131c0': {
+                        table: 'sys_scope_privilege'
+                        id: '1103221ac38dd7101e5e71edd40131c0'
+                    }
+                    '1919ac4c814e4f37b2b459d97ecebbed': {
+                        table: 'sys_security_acl'
+                        id: '1919ac4c814e4f37b2b459d97ecebbed'
+                    }
+                    '224acc7b97844218aa81bd7a8bf79e4f': {
+                        table: 'sys_ws_operation'
+                        id: '224acc7b97844218aa81bd7a8bf79e4f'
+                    }
+                    '2a1295c6f6304532951dad4350ac9269': {
+                        table: 'sys_app_module'
+                        id: '2a1295c6f6304532951dad4350ac9269'
+                    }
+                    '31ac2c9842ef43e8bb5bacc47084cc3c': {
+                        table: 'sys_security_acl'
+                        id: '31ac2c9842ef43e8bb5bacc47084cc3c'
+                    }
+                    '438a16dac3c9d7101e5e71edd40131b7': {
+                        table: 'sys_scope_privilege'
+                        id: '438a16dac3c9d7101e5e71edd40131b7'
+                    }
+                    '485a9e96c34dd7101e5e71edd401312a': {
+                        table: 'sys_app_info'
+                        id: '485a9e96c34dd7101e5e71edd401312a'
+                    }
+                    '4c906ad2c38dd7101e5e71edd4013168': {
+                        table: 'sys_scope_privilege'
+                        id: '4c906ad2c38dd7101e5e71edd4013168'
+                    }
+                    '4d3c0a7acdfc46ef912bd2537e5c87c9': {
+                        table: 'sys_security_acl'
+                        id: '4d3c0a7acdfc46ef912bd2537e5c87c9'
+                    }
+                    '571c58728a104d87bcec547ee79ca837': {
+                        table: 'sys_security_acl'
+                        id: '571c58728a104d87bcec547ee79ca837'
+                    }
+                    '5917535debe4434a9ba985f351dbec63': {
+                        table: 'sys_security_acl'
+                        id: '5917535debe4434a9ba985f351dbec63'
+                    }
+                    '5a94c0dc921f4f71b85e9256a41515ab': {
+                        table: 'sys_security_acl'
+                        id: '5a94c0dc921f4f71b85e9256a41515ab'
+                    }
+                    '6401d31eb5174a5fb346702da61c8be8': {
+                        table: 'sys_security_acl'
+                        id: '6401d31eb5174a5fb346702da61c8be8'
+                    }
+                    '6fc8e08745ba45f1837dfc9c01970a5d': {
+                        table: 'sys_security_acl'
+                        id: '6fc8e08745ba45f1837dfc9c01970a5d'
+                    }
+                    '7744e94cde4841c9ade690bbe4ff0f92': {
+                        table: 'sys_security_acl'
+                        id: '7744e94cde4841c9ade690bbe4ff0f92'
+                    }
+                    '774a31e698fc4c12961438b830f1afbf': {
+                        table: 'sys_security_acl'
+                        id: '774a31e698fc4c12961438b830f1afbf'
+                    }
+                    '7768a6bfff8a445e94889fb3d70ff6a5': {
+                        table: 'sys_security_acl'
+                        id: '7768a6bfff8a445e94889fb3d70ff6a5'
+                    }
+                    '79892630d629414aaad522002d98f762': {
+                        table: 'sys_script'
+                        id: '79892630d629414aaad522002d98f762'
+                    }
+                    '7a6bb66caa2640428e32339ee930f132': {
+                        table: 'sys_security_acl'
+                        id: '7a6bb66caa2640428e32339ee930f132'
+                    }
+                    '7b484f5ce00a4d9cb1afce8a09c356cd': {
+                        table: 'sys_security_acl'
+                        id: '7b484f5ce00a4d9cb1afce8a09c356cd'
+                    }
+                    '81c56a9fb475461697e1b4b03cda917c': {
+                        table: 'sys_security_acl'
+                        id: '81c56a9fb475461697e1b4b03cda917c'
+                    }
+                    '81f2a2f76e824958b1db6fad4a112784': {
+                        table: 'sys_ws_operation'
+                        id: '81f2a2f76e824958b1db6fad4a112784'
+                    }
+                    '87fc492c6b2447369148ba82fe285c87': {
+                        table: 'sys_ws_operation'
+                        id: '87fc492c6b2447369148ba82fe285c87'
+                    }
+                    '89b9758e3fe6460383112a382d77041d': {
+                        table: 'sys_security_acl'
+                        id: '89b9758e3fe6460383112a382d77041d'
+                    }
+                    '8f5ff32c7220420f8efad722eabbed3e': {
+                        table: 'sys_security_acl'
+                        id: '8f5ff32c7220420f8efad722eabbed3e'
+                    }
+                    '92d8c2b1e5e6417f82ed11b352dda26b': {
+                        table: 'sys_ws_operation'
+                        id: '92d8c2b1e5e6417f82ed11b352dda26b'
+                    }
+                    '959fa9088035465daaa1c7877e0215a2': {
+                        table: 'sys_security_acl'
+                        id: '959fa9088035465daaa1c7877e0215a2'
+                    }
+                    '96e18b2f8774448faf7e54a2fd94df26': {
+                        table: 'sys_ws_operation'
+                        id: '96e18b2f8774448faf7e54a2fd94df26'
+                    }
+                    '975e9edea606466fb20beef4cc635ba2': {
+                        table: 'sys_script_include'
+                        id: '975e9edea606466fb20beef4cc635ba2'
+                    }
+                    '9b50c54ce7c249b2a4689e69551855dc': {
+                        table: 'sys_security_acl'
+                        id: '9b50c54ce7c249b2a4689e69551855dc'
+                    }
+                    a23e61294bc84569b83ae8cc101f4d53: {
+                        table: 'sys_ws_operation'
+                        id: 'a23e61294bc84569b83ae8cc101f4d53'
+                    }
+                    aa895b1bd2db4faeae33eda547086db2: {
+                        table: 'sys_ws_operation'
+                        id: 'aa895b1bd2db4faeae33eda547086db2'
+                    }
+                    ab11aa16c38dd7101e5e71edd401313b: {
+                        table: 'sys_scope_privilege'
+                        id: 'ab11aa16c38dd7101e5e71edd401313b'
+                    }
+                    abd1f9969e9d4cb79a3dd8060c337dd8: {
+                        table: 'sys_security_acl'
+                        id: 'abd1f9969e9d4cb79a3dd8060c337dd8'
+                    }
+                    ac59db7c997644e58216869b34acc027: {
+                        table: 'sys_ws_query_parameter'
+                        id: 'ac59db7c997644e58216869b34acc027'
+                    }
+                    b47f371f1e21479bb22dbb3a1f2d1775: {
+                        table: 'sys_ws_definition'
+                        id: 'b47f371f1e21479bb22dbb3a1f2d1775'
+                    }
+                    b59dd3ec55d14ca794445ac4ff288904: {
+                        table: 'sys_security_acl'
+                        id: 'b59dd3ec55d14ca794445ac4ff288904'
+                    }
+                    b7bd8a31df264e0eaa5ee93b478f68f6: {
+                        table: 'sys_security_acl'
+                        id: 'b7bd8a31df264e0eaa5ee93b478f68f6'
+                    }
+                    bc6b8a1c4b3f4b5db077d65885c68166: {
+                        table: 'sys_security_acl'
+                        id: 'bc6b8a1c4b3f4b5db077d65885c68166'
+                    }
+                    bf802ad2c38dd7101e5e71edd40131a5: {
+                        table: 'sys_scope_privilege'
+                        id: 'bf802ad2c38dd7101e5e71edd40131a5'
+                    }
                     bom_json: {
                         table: 'sys_module'
                         id: '86e90efc4de54d88a50ecfb4856ece4c'
+                    }
+                    c3a8fca1e7f44dc680e8bc57761f09fb: {
+                        table: 'sys_security_acl'
+                        id: 'c3a8fca1e7f44dc680e8bc57761f09fb'
+                    }
+                    d05155af21b24960b7f127b9fc33c00b: {
+                        table: 'sys_security_acl'
+                        id: 'd05155af21b24960b7f127b9fc33c00b'
+                    }
+                    d102385c5f764105b01dba09039adde5: {
+                        table: 'sys_security_acl'
+                        id: 'd102385c5f764105b01dba09039adde5'
+                    }
+                    d28cc08b5bed470cae6ab84f6da6e0ef: {
+                        table: 'sys_security_acl'
+                        id: 'd28cc08b5bed470cae6ab84f6da6e0ef'
+                    }
+                    d8a4e9f5005741f199228a44e969e445: {
+                        table: 'sys_security_acl'
+                        id: 'd8a4e9f5005741f199228a44e969e445'
+                    }
+                    e311aa16c38dd7101e5e71edd4013140: {
+                        table: 'sys_scope_privilege'
+                        id: 'e311aa16c38dd7101e5e71edd4013140'
+                    }
+                    e367d2f3a8274bda80e0dfad40385203: {
+                        table: 'sys_ws_operation'
+                        id: 'e367d2f3a8274bda80e0dfad40385203'
+                    }
+                    e372c9ee9d744c2a80d828ffc513198b: {
+                        table: 'sys_security_acl'
+                        id: 'e372c9ee9d744c2a80d828ffc513198b'
+                    }
+                    e48b90c430e64f48878525ffebf9b99e: {
+                        table: 'sys_ws_operation'
+                        id: 'e48b90c430e64f48878525ffebf9b99e'
+                    }
+                    f794f14b45cc44ff94f6172e190be44e: {
+                        table: 'sys_app_application'
+                        id: 'f794f14b45cc44ff94f6172e190be44e'
+                    }
+                    fcd6c20d2a384dafa8883b89a3e4e000: {
+                        table: 'sys_ws_operation'
+                        id: 'fcd6c20d2a384dafa8883b89a3e4e000'
                     }
                     package_json: {
                         table: 'sys_module'
